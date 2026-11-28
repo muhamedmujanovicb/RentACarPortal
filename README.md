@@ -102,7 +102,8 @@ stateDiagram-v2
     [*] --> Pending: client sends a booking request
     [*] --> Active: company creates a contract directly
     Pending --> Active: company accepts
-    Pending --> [*]: declined or hold expired (request removed)
+    Pending --> Declined: company declines
+    Pending --> Expired: hold expires
     Active --> Completed
     Active --> Cancelled
 ```
