@@ -263,6 +263,10 @@ namespace RentACarPortal.Migrations
                     b.Property<double>("FuelTankSize")
                         .HasColumnType("REAL");
 
+                    b.Property<string>("FuelType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("HasChildrenSafety")
                         .HasColumnType("INTEGER");
 
@@ -275,9 +279,6 @@ namespace RentACarPortal.Migrations
                     b.Property<DateTime?>("HoldExpiresAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("IsDiesel")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int>("NumberOfSeats")
                         .HasColumnType("INTEGER");
 
@@ -286,6 +287,10 @@ namespace RentACarPortal.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Transmission")
                         .IsRequired()
                         .HasColumnType("TEXT");
 

@@ -139,9 +139,9 @@
                                     <label for="driveTerrain" class="form-label">Drive Terrain Type</label>
                                     <select class="form-select" id="driveTerrain" name="driveTerrain" required>
                                         <option value="" disabled selected>Select drivetrain</option>
-                                        <option value="2wd">2WD — front or rear wheel drive</option>
-                                        <option value="awd">AWD — all-wheel drive</option>
-                                        <option value="4wd">4WD — four-wheel drive</option>
+                                            <option value="@DriveTrain.TwoWheelDrive">2WD — front or rear wheel drive</option>
+                                            <option value="@DriveTrain.Awd">AWD — all-wheel drive</option>
+                                            <option value="@DriveTrain.FourWheelDrive">4WD — four-wheel drive</option>
                                     </select>
                                 </div>
 
@@ -149,9 +149,9 @@
                                     <label for="bootSpace" class="form-label">Boot Space</label>
                                     <select class="form-select" id="bootSpace" name="bootSpace" required>
                                         <option value="" disabled selected>Select boot size</option>
-                                        <option value="small">Small</option>
-                                        <option value="medium">Medium</option>
-                                        <option value="big">Big</option>
+                                            <option value="@BootSize.Small">Small</option>
+                                            <option value="@BootSize.Medium">Medium</option>
+                                            <option value="@BootSize.Big">Big</option>
                                     </select>
                                 </div>
 
@@ -167,11 +167,11 @@
                                     <label class="form-label">AC Type</label>
                                     <div class="d-flex gap-3 flex-wrap">
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="acType" id="acSingle" value="single" required>
+                                                <input class="form-check-input" type="radio" name="acType" id="acSingle" value="@AcType.Single" required>
                                             <label class="form-check-label" for="acSingle">Single zone</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="acType" id="acDual" value="dual">
+                                                <input class="form-check-input" type="radio" name="acType" id="acDual" value="@AcType.Dual">
                                             <label class="form-check-label" for="acDual">Dual zone</label>
                                         </div>
                                     </div>

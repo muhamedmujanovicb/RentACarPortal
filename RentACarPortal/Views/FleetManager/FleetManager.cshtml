@@ -144,18 +144,18 @@
                                         <label for="DriveTerrain" class="form-label">Drive Terrain</label>
                                         <select class="form-select" id="DriveTerrain" name="DriveTerrain" required>
                                             <option value="" disabled selected>Select terrain...</option>
-                                            <option value="2wd">2WD</option>
-                                            <option value="4wd">4WD</option>
-                                            <option value="awd">AWD</option>
+                                            <option value="@DriveTrain.TwoWheelDrive">2WD</option>
+                                            <option value="@DriveTrain.FourWheelDrive">4WD</option>
+                                            <option value="@DriveTrain.Awd">AWD</option>
                                         </select>
                                     </div>
                                     <div class="col-md-4">
                                         <label for="BootSpace" class="form-label">Boot Space</label>
                                         <select class="form-select" id="BootSpace" name="BootSpace" required>
                                             <option value="" disabled selected>Select size...</option>
-                                            <option value="small">Small</option>
-                                            <option value="medium">Medium</option>
-                                            <option value="big">Big</option>
+                                            <option value="@BootSize.Small">Small</option>
+                                            <option value="@BootSize.Medium">Medium</option>
+                                            <option value="@BootSize.Big">Big</option>
                                         </select>
                                     </div>
                                     <div class="col-md-4">
@@ -180,11 +180,11 @@
                                         <label class="form-label">AC Type</label>
                                         <div class="d-flex gap-4">
                                             <div class="form-check">
-                                                <input class="form-check-input" type="radio" name="ACtype" id="ACtypeSingle" value="single" required>
+                                                <input class="form-check-input" type="radio" name="ACtype" id="ACtypeSingle" value="@AcType.Single" required>
                                                 <label class="form-check-label" for="ACtypeSingle">Single Zone</label>
                                             </div>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="radio" name="ACtype" id="ACtypeDual" value="dual">
+                                                <input class="form-check-input" type="radio" name="ACtype" id="ACtypeDual" value="@AcType.Dual">
                                                 <label class="form-check-label" for="ACtypeDual">Dual Zone</label>
                                             </div>
                                         </div>
@@ -195,9 +195,16 @@
 
                                 <div class="row g-3">
                                     <div class="col-md-4">
-                                        <select name="IsDiesel" class="form-select">
-                                            <option value="true">Diesel</option>
-                                            <option value="false">Petrol</option>
+                                        <select name="FuelType" class="form-select" required>
+                                            <option value="" disabled selected>Select fuel...</option>
+                                            <option value="@FuelType.Petrol">Petrol</option>
+                                            <option value="@FuelType.Diesel">Diesel</option>
+                                            <option value="@FuelType.Hybrid">Hybrid</option>
+                                        </select>
+                                        <select name="Transmission" class="form-select mt-2" required>
+                                            <option value="" disabled selected>Select transmission...</option>
+                                            <option value="@Transmission.Manual">Manual</option>
+                                            <option value="@Transmission.Automatic">Automatic</option>
                                         </select>
                                     </div>
                                     <div class="col-md-4">

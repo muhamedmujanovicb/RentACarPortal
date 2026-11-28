@@ -47,6 +47,15 @@ namespace RentACarPortal.Services
             var user = _context.Companies.FirstOrDefault(u => u.Username == loggedInUser);
             if (user == null) return "Your company account could not be found. Please log in again.";
 
+            if (newVehicle.FuelType == FuelType.Unknown || !Enum.IsDefined(newVehicle.FuelType) ||
+                newVehicle.Transmission == Transmission.Unknown || !Enum.IsDefined(newVehicle.Transmission) ||
+                newVehicle.DriveTerrain == DriveTrain.Unknown || !Enum.IsDefined(newVehicle.DriveTerrain) ||
+                newVehicle.BootSpace == BootSize.Unknown || !Enum.IsDefined(newVehicle.BootSpace) ||
+                newVehicle.ACtype == AcType.Unknown || !Enum.IsDefined(newVehicle.ACtype))
+            {
+                return "Please choose a valid option for every vehicle feature.";
+            }
+
             //if any vehicles exist with the register number of vehicle of the new vehicle throw an error
             if (_context.Vehicles.Any(v => v.RegisterNumberOfVehicle == newVehicle.RegisterNumberOfVehicle))
                 return "A vehicle with that registration number already exists.";

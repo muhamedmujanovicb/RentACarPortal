@@ -7,10 +7,10 @@ namespace RentACarPortal.Models
         public double fuelConsumption { get; set; }
         public double dailyRate { get; set; }
         public bool childrenSafety { get; set; }
-        public string driveTerrain { get; set; } = string.Empty;
-        public string bootSpace { get; set; } = string.Empty;
+        public DriveTrain driveTerrain { get; set; }
+        public BootSize bootSpace { get; set; }
+        public AcType acType { get; set; }
         public bool hasGps { get; set; }
-        public string acType { get; set; } = string.Empty;
 
         public string terrainType { get; set; } = string.Empty;
         public int tripDuration { get; set; }

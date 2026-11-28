@@ -102,7 +102,7 @@
                                         <div>
                                             <div class="small fw-semibold text-dark">
                                             <span class="badge bg-info">
-                                                @(vehicle.IsDiesel ? "Diesel" : "Petrol")
+                                                @vehicle.FuelType &bull; @vehicle.Transmission
                                             </span>
                                             </div>
                                             <div class="text-muted" style="font-size: 0.75rem;">@vehicle.FuelTankSize L Tank &bull; @(vehicle.FuelEfficiency/10) L/100km</div>
@@ -111,13 +111,13 @@
                                     <div class="col-6 d-flex align-items-center gap-2">
                                         <i class="bi bi-bezier2 text-primary fs-5"></i>
                                         <div>
-                                            <div class="small fw-semibold text-dark">@vehicle.DriveTerrain</div>
+                                        <div class="small fw-semibold text-dark">@vehicle.DriveTerrain.Label()</div>
                                         </div>
                                     </div>
                                     <div class="col-6 d-flex align-items-center gap-2">
                                         <i class="bi bi-fan text-primary fs-5"></i>
                                         <div>
-                                            <div class="small fw-semibold text-dark">@vehicle.ACtype</div>
+                                        <div class="small fw-semibold text-dark">@vehicle.ACtype.Label()</div>
                                         </div>
                                     </div>
                                     <div class="col-6 d-flex align-items-center gap-2">

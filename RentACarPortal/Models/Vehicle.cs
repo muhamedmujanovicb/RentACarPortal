@@ -22,7 +22,8 @@ namespace RentACarPortal.Models
         // VEHICLE SPECIFIC ATTRIBUTES
         public int Year { get; set; }
         public int NumberOfSeats { get; set; }
-        public bool IsDiesel { get; set; }
+        public FuelType FuelType { get; set; }
+        public Transmission Transmission { get; set; }
         public double FuelEfficiency { get; set; }
         public double FuelTankSize { get; set; }
 
@@ -32,9 +33,9 @@ namespace RentACarPortal.Models
 
         //OTHER ATTRIBUTES
         public bool HasChildrenSafety { get; set; }
-        public string DriveTerrain { get; set; } = string.Empty;
-        public string BootSpace { get; set; } = string.Empty;
-        public string ACtype { get; set; } = string.Empty;
+        public DriveTrain DriveTerrain { get; set; }
+        public BootSize BootSpace { get; set; }
+        public AcType ACtype { get; set; }
         public bool HasNavigation { get; set; }
         public DateTime? HoldExpiresAt { get; set; }
 

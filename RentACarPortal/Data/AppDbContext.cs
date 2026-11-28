@@ -28,6 +28,15 @@ namespace RentACarPortal.Data
             modelBuilder.Entity<Client>().HasIndex(c => c.Email).IsUnique();
             modelBuilder.Entity<Vehicle>().HasIndex(v => v.RegisterNumberOfVehicle).IsUnique();
 
+            modelBuilder.Entity<Vehicle>(vehicle =>
+            {
+                vehicle.Property(v => v.FuelType).HasConversion<string>();
+                vehicle.Property(v => v.Transmission).HasConversion<string>();
+                vehicle.Property(v => v.DriveTerrain).HasConversion<string>();
+                vehicle.Property(v => v.BootSpace).HasConversion<string>();
+                vehicle.Property(v => v.ACtype).HasConversion<string>();
+            });
+
             VehicleMakeSeed.SeedMakes(modelBuilder);
             VehicleModelSeed.SeedModels(modelBuilder);
             VehicleTypeSeed.SeedVehicleTypes(modelBuilder);
