@@ -38,9 +38,6 @@ The project's goal is to show the contributor's skills and knowledge of the ASP.
   - Bootstrap 5, HTML5, CSS3, JavaScript, Razor views, Chart.js
 * **IDE & tools**
   - Visual Studio Community, DB Browser for SQLite, Obsidian (notes)
-* **AI assistants**
-  - Claude AI, Gemini AI, Cursor AI
-
 
 ---
 
