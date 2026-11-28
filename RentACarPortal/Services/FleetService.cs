@@ -67,6 +67,9 @@ namespace RentACarPortal.Services
             return null;
         }
 
+        public bool VehicleHasContracts(int id, string loggedInUser) =>
+                _context.Contracts.Any(c => c.VehicleId == id && c.Vehicle!.Company!.Username == loggedInUser);
+
         public bool DeleteVehicle(int id, string loggedInUser)
         {
             //queries for company which matches the provided username

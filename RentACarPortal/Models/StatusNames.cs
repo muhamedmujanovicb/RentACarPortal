@@ -13,6 +13,8 @@
             public const string Active = "Active";
             public const string Completed = "Completed";
             public const string Cancelled = "Cancelled";
-        }
+            public const string Declined = "Declined";
+            public const string Expired = "Expired";
+    }
     
 }

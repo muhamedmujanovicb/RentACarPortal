@@ -31,6 +31,13 @@ namespace RentACarPortal.Controllers
         public IActionResult DeleteVehicle(int id)
         {
             var loggedInUser = User.Identity!.Name!;
+
+            if (_fleetService.VehicleHasContracts(id, loggedInUser))
+            {
+                TempData["FleetError"] = "This vehicle has contract history, so it can't be deleted.";
+                return RedirectToAction("FleetOverview", "FleetOverview");
+            }
+
             //calls for fleetservice to delete the vehicle if it passes the check
             if (!_fleetService.DeleteVehicle(id, loggedInUser)) return NotFound();
             return RedirectToAction("Dashboard", "Dashboard");

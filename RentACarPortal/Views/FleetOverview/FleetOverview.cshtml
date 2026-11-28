@@ -62,6 +62,11 @@
         </div>
       </header>
 
+            @if (TempData["FleetError"] != null)
+            {
+                <div class="alert alert-danger">@TempData["FleetError"]</div>
+            }
+
       <div class="row g-4">
                     @foreach (var vehicle in Model)
                     {

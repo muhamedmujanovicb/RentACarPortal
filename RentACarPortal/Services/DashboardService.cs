@@ -59,10 +59,12 @@ namespace RentACarPortal.Services
                     vehicle.Version = Guid.NewGuid();
                 }
 
-                //removes expired contracts
-                if (expiredContracts.Any())
+                //keeps expired requests as history
+                foreach (var contract in expiredContracts)
                 {
-                    _context.Contracts.RemoveRange(expiredContracts);
+                    contract.Status = ContractStatus.Expired;
+                    contract.CompanyId = currentUser.Id;
+                    ClearPersonalData(contract);
                 }
 
                 _context.SaveChanges();
@@ -107,7 +109,8 @@ namespace RentACarPortal.Services
             if (company == null) return (null, null); //if not exist, fail fast
 
             //gets call contracts owned by the provided company by id
-            var contract = ContractsOwnedBy(company.Id).FirstOrDefault(c => c.Id == id);
+            var contract = ContractsOwnedBy(company.Id)
+                .FirstOrDefault(c => c.Id == id && c.Status == ContractStatus.Pending);
             if (contract == null) return (null, null); //if none exist by id, fail fast
 
             //queries for all vehicles with the vehicle make and model id as the vehicle with the matching register number
@@ -195,7 +198,7 @@ namespace RentACarPortal.Services
                     .FirstOrDefault(c => c.Id == id && c.Status == ContractStatus.Pending);
             if (contract == null) return null;
 
-            var emailData = BuildEmailData(contract, companyUser, CleanRemarks(remarks)); // BEFORE the delete
+            var emailData = BuildEmailData(contract, companyUser, CleanRemarks(remarks)); // BEFORE clearing the data
 
             if (contract.Vehicle != null)
             {
@@ -204,7 +207,9 @@ namespace RentACarPortal.Services
                 contract.Vehicle.Version = Guid.NewGuid();
             }
 
-            _context.Contracts.Remove(contract);
+            contract.Status = ContractStatus.Declined;
+            contract.CompanyId = companyUser.Id;
+            ClearPersonalData(contract);
             _context.SaveChanges();
             return emailData;
         }
@@ -229,6 +234,24 @@ namespace RentACarPortal.Services
         {
             var cleaned = remarks?.Trim() ?? string.Empty;
             return cleaned.Length > MaxRemarksLength ? cleaned.Substring(0, MaxRemarksLength) : cleaned;
+        }
+
+        // Keeps what the recommender needs and removes the driver's personal details
+        private static void ClearPersonalData(Contract contract)
+        {
+            contract.DriverFullName = string.Empty;
+            contract.RentDriver = string.Empty;
+            contract.Address = string.Empty;
+            contract.Telephone = string.Empty;
+            contract.PassportNumber = string.Empty;
+            contract.PlaceOfIssue = string.Empty;
+            contract.PersonalNumber = string.Empty;
+            contract.DrivingLicenseNumber = string.Empty;
+            contract.DateOfIssue = default;
+            contract.DateOfBirth = default;
+            contract.RentalStartPlace = string.Empty;   // booking copies PlaceOfIssue here
+            contract.RentalEndPlace = string.Empty;
+            contract.Comment = string.Empty;            // free text can contain anything
         }
 
         private static ContractEmailData BuildEmailData(Contract contract, Company company, string remarks) =>
