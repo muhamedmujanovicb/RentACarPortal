@@ -36,7 +36,7 @@
                 </ul>
                 <div class="d-flex align-items-center gap-3">
                     <span class="dashboard-user d-none d-md-inline">
-                        <i class="bi bi-person-circle me-1"></i> User
+                        <i class="bi bi-person-circle me-1"></i> @ViewBag.Username
                     </span>
                     <form asp-controller="Login" asp-action="Logout" method="post" class="d-inline">
                         <button type="submit" class="btn btn-outline-primary btn-sm px-4">Log Out</button>
@@ -60,6 +60,11 @@
                     <i class="bi bi-stars"></i>
                 </div>
             </header>
+
+            @if (TempData["RecommendError"] != null)
+            {
+                <div class="alert alert-danger">@TempData["RecommendError"]</div>
+            }
 
             <form class="recommendor-form" asp-controller="Recommendor" asp-action="GetRecommendation" method="post">
 
@@ -130,7 +135,7 @@
                                 <div class="mb-3">
                                     <label class="form-label">Children Safety</label>
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" id="childrenSafety" name="childrenSafety">
+                                            <input class="form-check-input" type="checkbox" id="childrenSafety" name="childrenSafety" value="true">
                                         <label class="form-check-label" for="childrenSafety">Requires children safety features</label>
                                     </div>
                                 </div>
@@ -158,7 +163,7 @@
                                 <div class="mb-3">
                                     <label class="form-label">GPS</label>
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" id="hasGps" name="hasGps">
+                                            <input class="form-check-input" type="checkbox" id="hasGps" name="hasGps" value="true">
                                         <label class="form-check-label" for="hasGps">Needs built-in GPS navigation</label>
                                     </div>
                                 </div>
@@ -198,10 +203,10 @@
                                     <label for="terrainType" class="form-label">Expected Terrain</label>
                                     <select class="form-select" id="terrainType" name="terrainType" required>
                                         <option value="" disabled selected>Select terrain type</option>
-                                        <option value="city">City streets</option>
-                                        <option value="highway">Highway</option>
-                                        <option value="offroad">Off-road mountains</option>
-                                        <option value="snow">Snow</option>
+                                            <option value="@TripTerrain.City">City streets</option>
+                                            <option value="@TripTerrain.Highway">Highway</option>
+                                            <option value="@TripTerrain.OffRoad">Off-road mountains</option>
+                                            <option value="@TripTerrain.Snow">Snow</option>
                                     </select>
                                 </div>
 
@@ -220,11 +225,11 @@
                                 <div class="mb-3">
                                     <label class="form-label">Passengers</label>
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="hasChildren" name="hasChildren">
+                                            <input class="form-check-input" type="checkbox" id="hasChildren" name="hasChildren" value="true">
                                         <label class="form-check-label" for="hasChildren">Has children as passengers</label>
                                     </div>
                                     <div class="form-check mt-2">
-                                        <input class="form-check-input" type="checkbox" id="hasElderly" name="hasElderly">
+                                            <input class="form-check-input" type="checkbox" id="hasElderly" name="hasElderly" value="true">
                                         <label class="form-check-label" for="hasElderly">Has elderly as passengers</label>
                                     </div>
                                 </div>
@@ -248,9 +253,9 @@
                                     <label for="weather" class="form-label">Weather Forecast for the Region</label>
                                     <select class="form-select" id="weather" name="weather" required>
                                         <option value="" disabled selected>Select expected weather</option>
-                                        <option value="sunny">Sunny</option>
-                                        <option value="heavy-rains">Heavy rains</option>
-                                        <option value="blizzard">Blizzard</option>
+                                            <option value="@Weather.Sunny">Sunny</option>
+                                            <option value="@Weather.HeavyRain">Heavy rains</option>
+                                            <option value="@Weather.Blizzard">Blizzard</option>
                                     </select>
                                 </div>
 
@@ -260,14 +265,14 @@
                                             <div class="col-sm-6">
                                                 <div class="input-group">
                                                     <span class="input-group-text">Diesel</span>
-                                                    <input type="number" class="form-control" id="dieselCost" name="fuelCost"
+                                                    <input type="number" class="form-control" id="dieselCost" name="dieselPrice"
                                                            min="0" step="0.01" placeholder="per liter">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
                                                 <div class="input-group">
                                                     <span class="input-group-text">Petrol</span>
-                                                    <input type="number" class="form-control" id="petrolCost" name="fuelCost"
+                                                    <input type="number" class="form-control" id="petrolCost" name="petrolPrice"
                                                            min="0" step="0.01" placeholder="per liter">
                                                 </div>
                                             </div>
@@ -333,28 +338,5 @@
 
         rentalFirmSelect.addEventListener('change', toggleFormVisibility);
         toggleFormVisibility();
-    });
-
-    document.addEventListener('DOMContentLoaded', function() {
-        const dieselInput = document.getElementById('dieselCost');
-        const petrolInput = document.getElementById('petrolCost');
-
-        function handleFuelToggle() {
-            if (dieselInput.value && dieselInput.value.trim() !== '') {
-                petrolInput.value = '';
-                petrolInput.disabled = true;
-                dieselInput.disabled = false;
-            } else if (petrolInput.value && petrolInput.value.trim() !== '') {
-                dieselInput.value = '';
-                dieselInput.disabled = true;
-                petrolInput.disabled = false;
-            } else {
-                dieselInput.disabled = false;
-                petrolInput.disabled = false;
-            }
-        }
-
-        dieselInput.addEventListener('input', handleFuelToggle);
-        petrolInput.addEventListener('input', handleFuelToggle);
     });
 </script>

@@ -61,6 +61,7 @@ builder.Services.AddScoped<NotificationManager>();
 builder.Services.AddScoped<FleetService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<StatisticsService>();
+builder.Services.AddScoped<RecommendationService>();
 builder.Services.AddScoped<IEmailSender, GmailEmailSender>();
 
 builder.Services.AddSingleton<PasswordService>();

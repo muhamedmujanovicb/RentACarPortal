@@ -1,4 +1,4 @@
-﻿@model IEnumerable<RentACarPortal.Models.Vehicle>
+﻿@model IEnumerable<RentACarPortal.Models.RecommendedVehicle>
 @{
     ViewData["Title"] = "Recommendations";
     var topWinner = Model?.FirstOrDefault();
@@ -75,23 +75,34 @@
                         }
                         else
                         {
-                            @foreach (var car in Model)
+                            @foreach (var result in Model)
                             {
-                                <!-- Car Item -->
+                                var car = result.Vehicle;
                                 <div class="form-section-card">
-                                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between p-4 gap-3">
-                                        <div class="d-flex align-items-center gap-4">
+                                    <div class="p-4">
+                                        <div class="d-flex align-items-center gap-4 mb-3">
                                             <div class="form-section-icon icon-fleet" style="width: 56px; height: 56px; font-size: 1.5rem;">
                                                 <i class="bi bi-car-front-fill"></i>
                                             </div>
                                             <div>
-                                                <h4 class="mb-0 fw-bold text-dark d-flex align-items-center flex-wrap gap-2">
-                                                    @car.VehicleMake @car.VehicleModel <span class="fw-normal text-muted fs-5">( @car.VehicleType )</span>
-                                                    <span class="text-muted d-none d-md-inline">|</span>
-                                                    <span class="text-primary">Rate: €@car.DailyRate.ToString("N0")/day</span>
+                                                <h4 class="mb-1 fw-bold text-dark">
+                                                    @car.VehicleMake?.Name @car.VehicleModel?.Name
+                                                    <span class="fw-normal text-muted fs-5">(@car.VehicleType?.Name)</span>
                                                 </h4>
+                                                <span class="text-primary fw-semibold">€@car.DailyRate.ToString("N0")/day</span>
+                                                <span class="text-muted ms-2">Trip total: €@result.TripCost.ToString("N2")</span>
+                                                <span class="badge bg-primary ms-2">Score @result.Score</span>
                                             </div>
                                         </div>
+                                        @if (result.Reasons.Any())
+                                        {
+                                            <ul class="mb-0 small text-muted">
+                                                @foreach (var reason in result.Reasons)
+                                                {
+                                                    <li>@reason</li>
+                                                }
+                                            </ul>
+                                        }
                                     </div>
                                 </div>
                             }
@@ -105,7 +116,7 @@
                             <i class="bi bi-award"></i>
                         </div>
                         <h5 class="text-uppercase text-muted fw-bold mb-2" style="letter-spacing: 0.05em;">Winner Category</h5>
-                        <h2 class="display-5 fw-bold text-primary mb-0">@(topWinner != null ? topWinner.VehicleType : "None")</h2>
+                        <h2 class="display-5 fw-bold text-primary mb-0">@(topWinner?.Vehicle.VehicleType?.Name ?? "None")</h2>
                     </div>
 
                 </div>
