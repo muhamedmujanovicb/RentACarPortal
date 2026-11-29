@@ -15,10 +15,12 @@ I built it to learn ASP.NET Core and Entity Framework Core in depth. Everything 
 - Fleet manager and fleet overview (make, model and type from seeded lookup tables)
 - Contract creator for walk-in rentals, and a contract history with Completed and Cancelled statuses
 - Statistics (Chart.js): fleet utilization, revenue by vehicle type, most popular vehicles, average rental duration
+- 
 **Client side**
 - Partner companies and their available vehicles
 - Booking requests with a server-calculated price and email updates
 - **Vehicle recommender** (see below)
+- 
 **Accounts**
 - Client and company sign-up with email verification
 - Cookie-based login and logout
