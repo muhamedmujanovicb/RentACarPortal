@@ -40,7 +40,6 @@ A knowledge-based, context-aware recommender. The client picks a company and des
 - **Database:** SQLite, 8 code-first migrations with seed data
 - **Frontend:** Razor views, Bootstrap 5, JavaScript, Chart.js
 - **Tools:** Visual Studio Community, DB Browser for SQLite, Obsidian
-- **AI assistants:** Claude, Gemini, Cursor
 ---
  
 ## Structure 📕
