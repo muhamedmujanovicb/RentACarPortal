@@ -8,7 +8,7 @@ I built it to learn ASP.NET Core and Entity Framework Core in depth. Everything 
  
 ---
  
-## Features ✨
+## Features 
  
 **Company side**
 - Dashboard of incoming booking requests: accept or decline with an optional reply
@@ -27,7 +27,7 @@ I built it to learn ASP.NET Core and Entity Framework Core in depth. Everything 
 - Password reset through a single-use emailed link
 ---
  
-## Vehicle recommender 🧭
+## Vehicle recommender 
 A knowledge-based, context-aware recommender. The client picks a company and describes the trip and their preferences.
  
 1. **Hard constraints** remove vehicles that can't work: not available, too few seats, no child safety when children travel, or a total trip cost over budget. Trip cost = fuel (using the diesel or petrol price for that car) + tolls + daily rate × days.
@@ -42,7 +42,7 @@ A knowledge-based, context-aware recommender. The client picks a company and des
 - **Tools:** Visual Studio Community, DB Browser for SQLite, Obsidian
 ---
  
-## Structure 📕
+## Structure 
 ```
 RentACarPortal/
 ├── Controllers/   One controller per feature, protected by role
@@ -81,7 +81,7 @@ Every change is checked on the server against the current status. Declined and e
  
 ---
  
-## Getting started 🚀
+## Getting started 
 Requirements: .NET 8 SDK, and a Gmail account with an App Password if you want emails to be sent.
  
 ```bash
@@ -99,7 +99,7 @@ The SQLite database is created and migrated on startup. Sign up as a company to 
  
 ---
  
-## Concepts applied 🧠
+## Concepts applied 
 - **Architecture:** MVC monolith, service layer, dependency injection and lifetimes (avoiding captive dependencies), interfaces (`IEmailSender`), immutable records, code-first migrations, seed data
 - **Authentication and authorization:** cookie authentication with claims, middleware order, a database re-check of the cookie on every request, role-based authorization, ownership checks against IDOR, 404 instead of 403 for other users' records
 - **Security:** salted PBKDF2 password hashing, SHA-256 for random tokens, cryptographic random numbers, CSRF protection with a global anti-forgery filter, over-posting protection with `[Bind]`, HTML-encoded email content, user enumeration defenses, hardened cookies (HttpOnly, Secure, SameSite Lax, absolute 8-hour expiry)
@@ -109,7 +109,7 @@ The SQLite database is created and migrated on startup. Sign up as a company to 
 - **Email:** SMTP over TLS with MailKit, verification and password reset with single-use, expiring tokens
 ---
  
-## Known limitations 🚧
+## Known limitations 
 - **Security:** a [security review](docs/security-review.md) found issues that are not fixed, because the app is not deployed. The main ones: no rate limiting or login lockout, email links built from the request's Host header, sessions that survive a password reset, no password rules at sign-up, and sign-up revealing registered emails. The public git history contains an old test database (test data only).
 - **Bookings:** a request is held for 10 minutes, and expiry is processed only when the company opens its dashboard. Walk-in contracts are not linked to a vehicle record ([#69](https://github.com/muhamedmujanovicb/RentACarPortal/issues/69)).
 - **Recommender:** checks a vehicle's current status, not availability on specific dates, and does not yet use booking history.
