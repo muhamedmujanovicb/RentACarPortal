@@ -1,6 +1,6 @@
-﻿@model RentACarPortal.Models.Contract
-@{
+﻿@{
     ViewData["Title"] = "ContractCreator";
+    var vehicles = ViewBag.Vehicles as List<RentACarPortal.Models.Vehicle> ?? new List<RentACarPortal.Models.Vehicle>();
 }
 
 <!DOCTYPE html>
@@ -62,6 +62,11 @@
                 </div>
             </header>
 
+            @if (TempData["ContractError"] != null)
+            {
+                <div class="alert alert-danger">@TempData["ContractError"]</div>
+            }
+
             <form class="recommendor-form" asp-controller="ContractCreator" asp-action="NewContract" method="post">
 
                 <!-- Vehicle Details -->
@@ -77,29 +82,15 @@
                     </div>
                     <div class="form-section-body">
                         <div class="row g-3">
-                            <div class="col-md-4">
-                                <label for="RentalStation" class="form-label">Rental Station</label>
-                                <input type="text" class="form-control" id="RentalStation" name="RentalStation" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="TypeOfVehicle" class="form-label">Type of Vehicle</label>
-                                <select class="form-select" id="TypeOfVehicle" name="TypeOfVehicle" required>
-                                    <option value="" disabled selected>Select type...</option>
-                                    <option value="coupe">Coupe</option>
-                                    <option value="compact">Compact</option>
-                                    <option value="sedan">Sedan</option>
-                                    <option value="limo">Limo</option>
-                                    <option value="suv">SUV</option>
-                                    <option value="jeep">Jeep</option>
-                                    <option value="monovolumen">Monovolumen</option>
-                                    <option value="van">Van</option>
-                                    <option value="minibus">Minibus</option>
-                                    <option value="bus">Bus</option>
+                            <div class="col-12">
+                                <label for="VehicleId" class="form-label">Vehicle</label>
+                                <select class="form-select" id="VehicleId" name="VehicleId" required>
+                                    <option value="" disabled selected>Select an available vehicle...</option>
+                                    @foreach (var v in vehicles)
+                                    {
+                                        <option value="@v.Id">@(v.VehicleMake?.Name) @(v.VehicleModel?.Name) (@(v.RegisterNumberOfVehicle)) - €@(v.DailyRate)/day</option>
+                                    }
                                 </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="RegisterNumberOfVehicle" class="form-label">Register Number</label>
-                                <input type="text" class="form-control" id="RegisterNumberOfVehicle" name="RegisterNumberOfVehicle" placeholder="e.g. AB-123-CD" required>
                             </div>
                         </div>
                     </div>

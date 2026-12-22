@@ -21,15 +21,23 @@ namespace RentACarPortal.Controllers
         {
             var loggedInUser = User.Identity!.Name!;
             ViewBag.Username = loggedInUser;
+            //only available vehicles can be put on a new contract
+            ViewBag.Vehicles = _dashboardService.GetCompanyFleetWithLookups(loggedInUser)
+                .Where(v => v.Status == VehicleStatus.Available)
+                .ToList();
             return View("ContractCreator");
         }
 
         [HttpPost]
-        public IActionResult NewContract([Bind("RentalStation,TypeOfVehicle,RegisterNumberOfVehicle,RentDriver,Address,Telephone,PassportNumber,PlaceOfIssue,DateOfIssue,DateOfBirth,PersonalNumber,DrivingLicenseNumber,RentalStartDate,RentalStartTime,RentalStartPlace,RentalEndDate,RentalEndTime,RentalEndPlace,Insurance,FuelRecieved,FuelReturned,FullTankSizeLiquid,Deposit,Comment,Remarks")] Contract newContract)
+        public IActionResult NewContract([Bind("VehicleId,RentDriver,Address,Telephone,PassportNumber,PlaceOfIssue,DateOfIssue,DateOfBirth,PersonalNumber,DrivingLicenseNumber,RentalStartDate,RentalStartTime,RentalStartPlace,RentalEndDate,RentalEndTime,RentalEndPlace,Insurance,FuelRecieved,FuelReturned,FullTankSizeLiquid,Deposit,Comment,Remarks")] Contract newContract)
         {
             var loggedInUser = User.Identity!.Name!;
-            //calls for dashboard service createContract method
-            _dashboardService.CreateContract(newContract, loggedInUser);
+            var error = _dashboardService.CreateContract(newContract, loggedInUser);
+            if (error != null)
+            {
+                TempData["ContractError"] = error;
+                return RedirectToAction("ContractCreator");
+            }
             return RedirectToAction("Dashboard", "Dashboard");
         }
     }

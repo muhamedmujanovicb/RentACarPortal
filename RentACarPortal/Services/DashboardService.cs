@@ -214,18 +214,50 @@ namespace RentACarPortal.Services
             return emailData;
         }
 
-        public void CreateContract(Contract newContract, string loggedInUser)
+        public string? CreateContract(Contract newContract, string loggedInUser)
         {
-            //queries for the company name which is creating the contract
-            var user = _context.Companies.FirstOrDefault(u => u.Username == loggedInUser);
-            //if the company exists create the contract
-            if (user != null)
+            var company = GetCompany(loggedInUser);
+            if (company == null) return "Your company account could not be found. Please log in again.";
+
+            int days = newContract.RentalEndDate.DayNumber - newContract.RentalStartDate.DayNumber;
+            if (newContract.RentalStartDate == default || days < 0 || days > 365)
+                return "The return date must be on or after the pickup date, and at most 365 days later.";
+
+            //only finds the vehicle if it belongs to this company
+            var vehicle = _context.Vehicles
+                .Include(v => v.VehicleType)
+                .FirstOrDefault(v => v.Id == newContract.VehicleId && v.CompanyId == company.Id);
+            if (vehicle == null || vehicle.Status != VehicleStatus.Available)
+                return "That vehicle is not available. Please choose another one.";
+
+            //filled in by the server, never by the form
+            newContract.CompanyId = company.Id;
+            newContract.RentalStation = loggedInUser;
+            newContract.RegisterNumberOfVehicle = vehicle.RegisterNumberOfVehicle;
+            newContract.TypeOfVehicle = vehicle.VehicleType?.Name ?? "Unknown";
+            newContract.TotalPrice = vehicle.DailyRate * Math.Max(1, days);
+
+            //optional fields arrive as null when left empty, but the database requires a value
+            newContract.Comment ??= string.Empty;
+            newContract.Remarks ??= string.Empty;
+            newContract.FuelReturned ??= string.Empty;
+
+            vehicle.Status = VehicleStatus.Rented;
+            vehicle.HoldExpiresAt = null;
+            vehicle.Version = Guid.NewGuid();
+
+            _context.Contracts.Add(newContract);
+
+            try
             {
-                newContract.CompanyId = user.Id;
-                newContract.RentalStation = loggedInUser;
-                _context.Contracts.Add(newContract);
-                _context.SaveChanges();
+                _context.SaveChanges(); //saves the contract and the vehicle together
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                return "That vehicle was just taken. Please choose another one.";
+            }
+
+            return null;
         }
 
         private const int MaxRemarksLength = 500;
