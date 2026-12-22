@@ -12,14 +12,16 @@ namespace RentACarPortal.Controllers
         private readonly PasswordService _passwords;
         private readonly TokenService _tokens;
         private readonly NotificationManager _notifications;
+        private readonly LinkBuilder _links;
 
         public SignUpController(AppDbContext context, PasswordService passwords,
-                TokenService tokens, NotificationManager notifications)
+                TokenService tokens, NotificationManager notifications, LinkBuilder links)
         {
             _context = context;
             _passwords = passwords;
             _tokens = tokens;
             _notifications = notifications;
+            _links = links;
         }
 
         [HttpGet]
@@ -44,6 +46,13 @@ namespace RentACarPortal.Controllers
 
             //cleans up the email, protects from null if someone sends a request without the field, trims the email in case it has empty spaces and puts it to lowercase
             email = (email ?? "").Trim().ToLowerInvariant();
+
+            var passwordError = PasswordRules.Validate(password);
+            if (passwordError != null)
+            {
+                ViewBag.ErrorMessage = passwordError;
+                return View("SignUpForm");
+            }
 
             //locks the database for writing, so a second signup waits here until this one is finished
             using var transaction = _context.Database.BeginTransaction();
@@ -94,8 +103,8 @@ namespace RentACarPortal.Controllers
             _context.SaveChanges();
             transaction.Commit(); //releases the lock before the slow email part
 
-            var link = Url.Action("VerifyEmail", "Verification", new { token }, Request.Scheme);
-            await _notifications.SendVerificationEmailAsync(email, username, link!);
+            var link = _links.WithToken("/Verification/VerifyEmail", token);
+            await _notifications.SendVerificationEmailAsync(email, username, link);
 
             TempData["LoginInfo"] = "Account created. Check your email and click the link to verify before logging in.";
             return RedirectToAction("LoginForm", "Login");

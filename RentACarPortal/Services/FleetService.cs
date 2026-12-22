@@ -27,6 +27,8 @@ namespace RentACarPortal.Services
                     .ThenInclude(v => v.VehicleMake)
                 .Include(c => c.Vehicles)
                     .ThenInclude(v => v.VehicleModel)
+                .Include(c => c.Vehicles)
+                    .ThenInclude(v => v.VehicleType)
                 .FirstOrDefaultAsync(c => c.Username.ToLower() == companyName.ToLower());
 
             //checks if the company is null or it has no vehicles

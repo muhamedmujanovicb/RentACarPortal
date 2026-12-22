@@ -11,13 +11,15 @@ namespace RentACarPortal.Controllers
         private readonly TokenService _tokens;
         private readonly NotificationManager _notifications;
         private readonly PasswordService _passwords;
+        private readonly LinkBuilder _links;
 
-        public PasswordResetController(AppDbContext context, TokenService tokens, NotificationManager notifications, PasswordService passwords)
+        public PasswordResetController(AppDbContext context, TokenService tokens, NotificationManager notifications, PasswordService passwords, LinkBuilder links)
         {
             _context = context;
             _tokens = tokens;
             _notifications = notifications;
             _passwords = passwords;
+            _links = links;
         }
 
         [HttpGet]
@@ -35,7 +37,7 @@ namespace RentACarPortal.Controllers
             var token = _tokens.GenerateToken();
             var tokenHash = _tokens.Hash(token);
             var expiresAt = now.AddHours(1);
-            var link = Url.Action("ResetPasswordForm", "PasswordReset", new { token }, Request.Scheme)!;
+            var link = _links.WithToken("/PasswordReset/ResetPasswordForm", token);
 
             var company = _context.Companies.FirstOrDefault(c => c.Email == email && c.IsEmailVerified);
             if (company != null && !RecentlySent(company.ResetTokenExpiresAt, now))
@@ -63,9 +65,6 @@ namespace RentACarPortal.Controllers
         {
             return expiresAt != null && expiresAt > now.AddMinutes(55);
         }
-
-        private const int MinPasswordLength = 8;
-        private const int MaxPasswordLength = 128;
 
         private (Company? company, Client? client) FindByResetToken(string? token)
         {
@@ -114,9 +113,10 @@ namespace RentACarPortal.Controllers
                 return View("ResetPasswordForm");
             }
 
-            if (newPassword.Length < MinPasswordLength || newPassword.Length > MaxPasswordLength)
+            var passwordError = PasswordRules.Validate(newPassword);
+            if (passwordError != null)
             {
-                ViewBag.ErrorMessage = $"Password must be between {MinPasswordLength} and {MaxPasswordLength} characters.";
+                ViewBag.ErrorMessage = passwordError;
                 ViewBag.Token = token;
                 return View("ResetPasswordForm");
             }

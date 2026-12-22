@@ -66,6 +66,7 @@ builder.Services.AddScoped<IEmailSender, GmailEmailSender>();
 
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddSingleton<TokenService>();
+builder.Services.AddSingleton<LinkBuilder>();
 
 var app = builder.Build();
 

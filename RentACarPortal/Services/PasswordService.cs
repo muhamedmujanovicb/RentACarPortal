@@ -12,8 +12,9 @@ namespace RentACarPortal.Services
             return _hasher.HashPassword(new object(), password);
         }
 
-        public bool Verify(string storedHash, string providedPassword)
+        public bool Verify(string storedHash, string? providedPassword)
         {
+            if (string.IsNullOrEmpty(storedHash) || string.IsNullOrEmpty(providedPassword)) return false;
             try
             {
                 var result = _hasher.VerifyHashedPassword(new object(), storedHash, providedPassword);

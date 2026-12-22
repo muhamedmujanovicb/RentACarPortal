@@ -84,7 +84,7 @@
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-lock"></i></span>
                                     <input type="password" class="form-control" id="password" name="password"
-                                           placeholder="Create a password" required autocomplete="new-password">
+                                           placeholder="Create a password" minlength="8" maxlength="128" required autocomplete="new-password">
                                 </div>
                             </div>
 
@@ -97,7 +97,7 @@
                         </form>
 
                         <p class="auth-footer-text">
-                            Already have an account? <a href="login.html">Log in</a>
+                            Already have an account? <a asp-controller="Login" asp-action="LoginForm">Log in</a>
                         </p>
                     </div>
                 </div>

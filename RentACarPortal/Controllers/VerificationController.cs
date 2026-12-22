@@ -9,12 +9,14 @@ namespace RentACarPortal.Controllers
         private readonly AppDbContext _context;
         private readonly TokenService _tokens;
         private readonly NotificationManager _notifications;
+        private readonly LinkBuilder _links;
 
-        public VerificationController(AppDbContext context, TokenService tokens, NotificationManager notifications)
+        public VerificationController(AppDbContext context, TokenService tokens, NotificationManager notifications, LinkBuilder links)
         {
             _context = context;
             _tokens = tokens;
             _notifications = notifications;
+            _links = links;
         }
 
         [HttpGet]
@@ -73,7 +75,7 @@ namespace RentACarPortal.Controllers
             var token = _tokens.GenerateToken();
             var tokenHash = _tokens.Hash(token);
             var expiresAt = now.AddHours(24);
-            var link = Url.Action("VerifyEmail", "Verification", new { token }, Request.Scheme)!;
+            var link = _links.WithToken("/Verification/VerifyEmail", token);
 
             var company = _context.Companies.FirstOrDefault(c => c.Email == email && !c.IsEmailVerified);
             if (company != null && !RecentlySent(company.VerificationTokenExpiresAt, now))
