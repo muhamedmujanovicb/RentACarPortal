@@ -40,7 +40,8 @@ namespace RentACarPortal.Controllers
             var emailData = _dashboardService.AcceptContractRequest(id, loggedInUser, remarks);
             if (emailData == null)
             {
-                return NotFound();
+                TempData["DashboardError"] = "That request was already answered or has expired.";
+                return RedirectToAction("Dashboard", "Dashboard");
             }
 
             await _notificationManager.SendRequestAcceptedAsync(emailData);
@@ -55,7 +56,8 @@ namespace RentACarPortal.Controllers
             var emailData = _dashboardService.DeclineContractRequest(id, loggedInUser, remarks);
             if (emailData == null)
             {
-                return NotFound();
+                TempData["DashboardError"] = "That request was already answered or has expired.";
+                return RedirectToAction("Dashboard", "Dashboard");
             }
 
             await _notificationManager.SendRequestDeclinedAsync(emailData);

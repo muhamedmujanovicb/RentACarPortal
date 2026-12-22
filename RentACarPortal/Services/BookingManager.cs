@@ -13,32 +13,10 @@ namespace RentACarPortal.Services
             _context = context;
         }
 
-        public bool ProcessBookingRequest(int vehicleId, string loggedInUser)
-        {
-            //fail fast check
-            if (!_context.Clients.Any(c => c.Username == loggedInUser)) return false;
-            var vehicle = _context.Vehicles.Find(vehicleId);
-            if (vehicle == null || vehicle.Status != VehicleStatus.Available) return false;
-
-            vehicle.Status = VehicleStatus.Pending;
-            vehicle.HoldExpiresAt = DateTime.Now.AddMinutes(10);
-            vehicle.Version = Guid.NewGuid();
-
-            try
-            {
-                _context.SaveChanges();
-            }
-            catch
-            {
-                return false;
-            }
-            return true;
-        }
-
+        //holds the vehicle and creates the request in one save, returns null if the booking failed
         public ContractEmailData? CreateContractRequest(
             int vehicleId,
             string loggedInUser,
-            string selectedCompany,
             string driverFullName,
             DateOnly dateOfBirth,
             string personalIdNumber,
@@ -50,24 +28,30 @@ namespace RentACarPortal.Services
             DateOnly dateOfIssue,
             string notes,
             DateOnly rentStartDate,
-            int rentLength,
-            double totalPrice
+            int rentLength
         )
         {
             var user = _context.Clients.FirstOrDefault(u => u.Username == loggedInUser);
             if (user == null) return null;
 
-            // Eager loads the VehicleModel to quickly access it's name string
             var vehicle = _context.Vehicles
                 .Include(v => v.VehicleModel)
                 .Include(v => v.Company)
                 .FirstOrDefault(v => v.Id == vehicleId);
+            if (vehicle == null || vehicle.Status != VehicleStatus.Available) return null;
 
+            //change 1: hold the vehicle (not saved yet)
+            vehicle.Status = VehicleStatus.Pending;
+            vehicle.HoldExpiresAt = DateTime.Now.AddMinutes(10);
+            vehicle.Version = Guid.NewGuid();
+
+            //change 2: create the request (not saved yet)
             var newContract = new Contract
             {
                 ClientId = user.Id,
-                RegisterNumberOfVehicle = vehicle != null ? vehicle.RegisterNumberOfVehicle : vehicleId.ToString(),
-                TypeOfVehicle = vehicle?.VehicleModel?.Name ?? "Unknown",
+                VehicleId = vehicle.Id,
+                RegisterNumberOfVehicle = vehicle.RegisterNumberOfVehicle,
+                TypeOfVehicle = vehicle.VehicleModel?.Name ?? "Unknown",
                 RentDriver = driverFullName,
                 Address = address,
                 Telephone = telephone,
@@ -83,18 +67,24 @@ namespace RentACarPortal.Services
                 RentalEndPlace = placeOfIssue,
                 Comment = notes,
                 Status = ContractStatus.Pending,
-                TotalPrice = totalPrice,
-                VehicleId = vehicle?.Id,
+                TotalPrice = vehicle.DailyRate * rentLength
             };
-
             _context.Contracts.Add(newContract);
-            _context.SaveChanges();
+
+            try
+            {
+                _context.SaveChanges(); //both changes are saved, or neither is
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null; //someone else booked the vehicle first
+            }
 
             return new ContractEmailData(
                 ClientEmail: user.Email,
                 ClientUsername: user.Username,
-                CompanyEmail: vehicle?.Company?.Email ?? string.Empty,
-                CompanyName: vehicle?.Company?.Username ?? string.Empty,
+                CompanyEmail: vehicle.Company?.Email ?? string.Empty,
+                CompanyName: vehicle.Company?.Username ?? string.Empty,
                 VehicleName: newContract.TypeOfVehicle,
                 RegisterNumber: newContract.RegisterNumberOfVehicle,
                 StartDate: newContract.RentalStartDate,

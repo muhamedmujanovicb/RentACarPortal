@@ -55,13 +55,17 @@
                 <div>
                     <span class="section-label">Control Panel</span>
                     <h1 class="dashboard-title">Dashboard</h1>
-                    <p>Cookie says: @User.Identity?.Name (Company? @User.IsInRole("Company"))</p>
                     <p class="dashboard-subtitle">Select a module below to manage your fleet operations.</p>
                 </div>
                 <div class="dashboard-header-badge">
                     <i class="bi bi-speedometer2"></i>
                 </div>
             </header>
+
+            @if (TempData["DashboardError"] != null)
+            {
+                <div class="alert alert-warning">@TempData["DashboardError"]</div>
+            }
 
             <!-- Notifications Section -->
             <section class="notifications-section mb-5">

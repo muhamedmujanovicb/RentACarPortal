@@ -28,6 +28,7 @@ namespace RentACarPortal.Services
 
             //sending the message
             using var client = new SmtpClient();
+            client.Timeout = 10_000; //give up after 10 seconds instead of making the user wait
             await client.ConnectAsync("smtp.gmail.com", 465, SecureSocketOptions.SslOnConnect);
             await client.AuthenticateAsync(_address, _appPassword);
             await client.SendAsync(message);

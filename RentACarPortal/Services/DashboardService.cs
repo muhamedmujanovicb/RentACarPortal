@@ -67,11 +67,19 @@ namespace RentACarPortal.Services
                     ClearPersonalData(contract);
                 }
 
-                _context.SaveChanges();
+                try
+                {
+                    _context.SaveChanges();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    _context.ChangeTracker.Clear(); //forget our outdated copies and read fresh data below
+                }
             }
 
-            // Fetch valid pending contracts for this company's vehicle registrations
             return _context.Contracts
+                .Include(c => c.Vehicle).ThenInclude(v => v!.VehicleMake)
+                .Include(c => c.Vehicle).ThenInclude(v => v!.VehicleModel)
                 .Where(c => c.Status == ContractStatus.Pending && companyVehicleRegs.Contains(c.RegisterNumberOfVehicle))
                 .OrderByDescending(c => c.Id)
                 .ToList();
@@ -151,7 +159,15 @@ namespace RentACarPortal.Services
                 contract.Vehicle.Version = Guid.NewGuid();
             }
 
-            _context.SaveChanges();
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false; //another tab or user changed the vehicle first
+            }
+
             return true;
         }
 
@@ -182,7 +198,15 @@ namespace RentACarPortal.Services
                 contract.Vehicle.Version = Guid.NewGuid();
             }
 
-            _context.SaveChanges();
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null; //another tab or user changed the vehicle first
+            }
+
             return BuildEmailData(contract, companyUser, contract.Remarks);
         }
 
@@ -210,7 +234,16 @@ namespace RentACarPortal.Services
             contract.Status = ContractStatus.Declined;
             contract.CompanyId = companyUser.Id;
             ClearPersonalData(contract);
-            _context.SaveChanges();
+
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null; //another tab or user changed the vehicle first
+            }
+
             return emailData;
         }
 

@@ -37,7 +37,6 @@ namespace RentACarPortal.Controllers
         [HttpPost]
         public async Task<IActionResult> SubmitRequest(
             int vehicleId,
-            string selectedCompany,
             string driverFullName,
             DateOnly dateOfBirth,
             string personalIdNumber,
@@ -60,20 +59,9 @@ namespace RentACarPortal.Controllers
                 return RedirectToAction("BookingCompanies", "UserDashboard");
             }
 
-            var vehicle = _fleetService.GetVehicleById(vehicleId);
-            //calculates rent length
-            double totalPrice = vehicle != null ? vehicle.DailyRate * rentLength : 0;
-
-            //process the booking request
-            if (!_bookingManager.ProcessBookingRequest(vehicleId, loggedInUser))
-            {
-                TempData["BookingError"] = "Sorry, that vehicle is no longer available.";
-                return RedirectToAction("BookingCompanies", "UserDashboard");
-            }
-            var emailData = _bookingManager.CreateContractRequest( //creates the contract request
+            var emailData = _bookingManager.CreateContractRequest(
                 vehicleId,
                 loggedInUser,
-                selectedCompany,
                 driverFullName,
                 dateOfBirth,
                 personalIdNumber,
@@ -85,12 +73,11 @@ namespace RentACarPortal.Controllers
                 dateOfIssue,
                 notes ?? string.Empty,
                 rentStartDate,
-                rentLength,
-                totalPrice
+                rentLength
             );
             if (emailData == null)
             {
-                TempData["BookingError"] = "Your account could not be found. Please log in again.";
+                TempData["BookingError"] = "Sorry, that vehicle is no longer available.";
                 return RedirectToAction("BookingCompanies", "UserDashboard");
             }
 

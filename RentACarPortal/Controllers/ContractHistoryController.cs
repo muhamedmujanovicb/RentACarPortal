@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RentACarPortal.Services;
 using Microsoft.AspNetCore.Authorization;
+using RentACarPortal.Models;
 
 namespace RentACarPortal.Controllers
 {
@@ -28,9 +29,14 @@ namespace RentACarPortal.Controllers
         [HttpPost]
         public IActionResult UpdateStatus(int id, string newStatus)
         {
+            //400: the request itself is wrong, these are the only two allowed values
+            if (newStatus != ContractStatus.Completed && newStatus != ContractStatus.Cancelled) return BadRequest();
+
             var loggedInUser = User.Identity!.Name!;
-            //calls for dashboard service to update the contract status
-            if (!_dashboardService.UpdateContractStatus(id, newStatus, loggedInUser)) return NotFound();
+            if (!_dashboardService.UpdateContractStatus(id, newStatus, loggedInUser))
+            {
+                TempData["DashboardError"] = "That contract was already completed or cancelled.";
+            }
             return RedirectToAction("Dashboard", "Dashboard");
         }
     }
