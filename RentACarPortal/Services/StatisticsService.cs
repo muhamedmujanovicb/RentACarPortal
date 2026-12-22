@@ -21,7 +21,7 @@ namespace RentACarPortal.Services
                 return null;
             }
 
-            // Eager load normalized Make and Model lookup tables
+            //the names are needed for the charts
             var userVehicles = await _context.Vehicles
                 .Include(v => v.VehicleMake)
                 .Include(v => v.VehicleModel)
@@ -31,11 +31,12 @@ namespace RentACarPortal.Services
 
             int totalFleetCount = userVehicles.Count;
 
+            //only rentals that really happened, so nothing pending, cancelled, declined or expired
             var userContracts = await _context.Contracts
                 .Where(c => c.CompanyId == user.Id && (c.Status == ContractStatus.Active || c.Status == ContractStatus.Completed))
                 .ToListAsync();
 
-            // --- STAT 1: Fleet Utilization Over Time ---
+            //chart 1: how much of the fleet was rented each month
             var utilizationByMonth = userContracts
                 .GroupBy(c => new { c.RentalStartDate.Year, c.RentalStartDate.Month })
                 .Select(g => new {
@@ -50,14 +51,15 @@ namespace RentACarPortal.Services
             var utilizationMonths = utilizationByMonth.Any() ? utilizationByMonth.Select(x => x.Period).ToArray() : new[] { "Current Fleet" };
             var utilizationValues = utilizationByMonth.Any() ? utilizationByMonth.Select(x => totalFleetCount > 0 ? Math.Round(((double)x.RentedCount / totalFleetCount) * 100, 1) : 0.0).ToArray() : new[] { Math.Round(overallUtilization, 1) };
 
-            // --- STAT 2: Top Revenue Source ---
+            //chart 2: which vehicle types earn the most
             var revenueByType = userVehicles
                 .Join(userContracts,
+                        //both sides of a join need the same type
                         vehicle => (int?)vehicle.Id,
                         contract => contract.VehicleId,
                     (vehicle, contract) => new {
-                        // Access the relational VehicleType name safely
                         Type = vehicle.VehicleType?.Name ?? "Standard",
+                        //the price from the day of the deal, not today's rate
                         Revenue = contract.TotalPrice
                     })
                 .GroupBy(x => x.Type)
@@ -72,13 +74,13 @@ namespace RentACarPortal.Services
             var revenueLabels = revenueByType.Select(x => x.Type).ToArray();
             var revenueValues = revenueByType.Select(x => x.TotalRevenue).ToArray();
 
-            // --- STAT 3: Most Popular Vehicles (Calculated by Rental Count) ---
+            //chart 3: the five most rented vehicles
             var popularVehicles = userVehicles
+                //a normal join would skip the vehicles nobody rented yet
                 .GroupJoin(userContracts,
                     vehicle => (int?)vehicle.Id,
                     contract => contract.VehicleId,
                     (vehicle, contracts) => new {
-                        // Safely resolve normalized relational Make and Model names
                         VehicleName = vehicle.VehicleMake != null && vehicle.VehicleModel != null
                             ? $"{vehicle.VehicleMake.Name} {vehicle.VehicleModel.Name}"
                             : $"{vehicle.VehicleMake} {vehicle.VehicleModel}",
@@ -91,14 +93,14 @@ namespace RentACarPortal.Services
             var popularLabels = popularVehicles.Select(x => x.VehicleName).ToArray();
             var popularValues = popularVehicles.Select(x => (double)x.RentalCount).ToArray();
 
-            // --- STAT 4: Average Rental Duration ---
+            //chart 4: how long each type is usually rented
             var avgDurationByType = userContracts
                 .Join(userVehicles,
                     contract => contract.VehicleId,
                     vehicle => (int?)vehicle.Id,
                     (contract, vehicle) => new {
+                        //returning it the same day counts as one day
                         RentLength = (double)Math.Max(1, contract.RentalEndDate.DayNumber - contract.RentalStartDate.DayNumber),
-                        // Access the relational VehicleType name safely
                         Type = vehicle.VehicleType?.Name ?? "Standard"
                     })
                 .GroupBy(x => x.Type)

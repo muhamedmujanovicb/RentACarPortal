@@ -7,6 +7,7 @@ namespace RentACarPortal.Data
     {
         public static void SeedVehicleTypes(ModelBuilder modelBuilder)
         {
+            //don't change these ids, VehicleTypeIds counts on them
             modelBuilder.Entity<VehicleType>().HasData(
                 new VehicleType { Id = 1, Name = "Limuzina / Sedan" },
                 new VehicleType { Id = 2, Name = "Malo auto / Hatchback" },

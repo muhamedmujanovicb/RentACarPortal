@@ -36,6 +36,7 @@ namespace RentACarPortal.Controllers
             if (company != null)
             {
                 company.IsEmailVerified = true;
+                //clear the token, so the link only works once
                 company.VerificationTokenHash = null;
                 company.VerificationTokenExpiresAt = null;
                 _context.SaveChanges();
@@ -43,7 +44,7 @@ namespace RentACarPortal.Controllers
                 return RedirectToAction("LoginForm", "Login");
             }
 
-            // repeat the same lookup for _context.Clients (you write this part)
+            //not a company, so try the clients
             var client = _context.Clients.FirstOrDefault(cl =>
                 cl.VerificationTokenHash == hash && cl.VerificationTokenExpiresAt > now);
             if (client != null)
@@ -95,10 +96,12 @@ namespace RentACarPortal.Controllers
                 await _notifications.SendVerificationEmailAsync(client.Email, client.Username, link);
             }
 
+            //same answer whether the account exists or not
             TempData["LoginInfo"] = "If an unverified account exists for that address, we've sent a new verification link.";
             return RedirectToAction("LoginForm", "Login");
         }
 
+        //the link lasts 24 hours, so more than 23h 55m left means it was sent less than 5 minutes ago
         private static bool RecentlySent(DateTime? expiresAt, DateTime now)
         {
             return expiresAt != null && expiresAt > now.AddHours(23).AddMinutes(55);

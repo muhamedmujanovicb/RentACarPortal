@@ -20,7 +20,7 @@ namespace RentACarPortal.Controllers
         {
             var loggedInUser = User.Identity!.Name!;
             ViewBag.Username = loggedInUser;
-            //queries for pending contracts requests and checks for expired ones
+            //also closes the requests whose 10 minutes ran out
             var validContracts = _dashboardService.GetPendingContractsAndProcessExpirations(loggedInUser);
             return View(validContracts);
         }

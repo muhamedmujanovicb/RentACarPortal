@@ -33,18 +33,15 @@ namespace RentACarPortal.Controllers
         [HttpPost]
         public async Task<IActionResult> ProcessSignUp(string username, string email, string password, bool isCompany)
         {
-            /*
-             * tries to parse the text as an email and returns false if it fails
-             * checks if the cleaned address differs from the typed in one
-             * checks if the typed in email is longer than the standard length for an email which is 254
-             */
+            //has to be just an address with nothing around it,
+            //and 254 characters is the most an email can have
             if (!MailAddress.TryCreate(email, out var parsed) || parsed.Address != email || email.Length > 254)
             {
                 ViewBag.ErrorMessage = "Please enter a valid email address.";
                 return View("SignUpForm");
             }
 
-            //cleans up the email, protects from null if someone sends a request without the field, trims the email in case it has empty spaces and puts it to lowercase
+            //lowercase, so Ana@mail.com and ana@mail.com count as the same account
             email = (email ?? "").Trim().ToLowerInvariant();
 
             var passwordError = PasswordRules.Validate(password);
@@ -57,16 +54,15 @@ namespace RentACarPortal.Controllers
             //locks the database for writing, so a second signup waits here until this one is finished
             using var transaction = _context.Database.BeginTransaction();
 
-            //queries to check if any companies or clients exist with the same userrname
+            //companies and clients are separate tables, so check both
             bool usernameTaken = _context.Companies.Any(c => c.Username == username) || _context.Clients.Any(cl => cl.Username == username);
 
-            //if the username is taken then it throws an error
             if (usernameTaken)
             {
                 ViewBag.ErrorMessage = "That username is already taken.";
                 return View("SignUpForm");
             }
-            //duplicate check for email
+            //same for the email
             bool emailTaken = _context.Companies.Any(c => c.Email == email) || _context.Clients.Any(cl => cl.Email == email);
 
             if (emailTaken)
@@ -75,10 +71,9 @@ namespace RentACarPortal.Controllers
                 return View("SignUpForm");
             }
 
-            //calls from PasswordService the hash method
             var hash = _passwords.Hash(password);
 
-            //generates the token, hashes it and adds an expiration time stamp
+            //the email gets the token, the database only gets its hash
             var token = _tokens.GenerateToken();
             var tokenHash = _tokens.Hash(token);
             var expiresAt = DateTime.UtcNow.AddHours(24);

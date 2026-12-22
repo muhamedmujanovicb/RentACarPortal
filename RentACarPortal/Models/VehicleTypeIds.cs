@@ -1,6 +1,6 @@
 ﻿namespace RentACarPortal.Models
 {
-    // Matches the Ids in VehicleTypeSeed
+    //have to match the ids in VehicleTypeSeed
     public static class VehicleTypeIds
     {
         public const int Sedan = 1, Hatchback = 2, Estate = 3, Suv = 4,

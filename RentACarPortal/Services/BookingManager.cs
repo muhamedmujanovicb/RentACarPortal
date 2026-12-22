@@ -45,6 +45,7 @@ namespace RentACarPortal.Services
             //change 1: hold the vehicle (not saved yet)
             vehicle.Status = VehicleStatus.Pending;
             vehicle.HoldExpiresAt = DateTime.Now.AddMinutes(10);
+            //new stamp, so if someone else booked it in the meantime the save fails
             vehicle.Version = Guid.NewGuid();
 
             //change 2: create the request (not saved yet)
@@ -65,6 +66,7 @@ namespace RentACarPortal.Services
                 DrivingLicenseNumber = drivingLicenseNumber,
                 RentalStartDate = rentStartDate,
                 RentalEndDate = rentStartDate.AddDays(rentLength),
+                //the form only asks for one city, so it's used for pickup and return
                 RentalStartPlace = placeOfIssue,
                 RentalEndPlace = placeOfIssue,
                 Comment = notes,

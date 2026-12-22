@@ -164,6 +164,7 @@
                 new Chart(ctxUtilization, {
                     type: 'line',
                     data: {
+                        //raw is fine here, because the json is already made safe
                         labels: @Html.Raw(Json.Serialize(ViewBag.UtilizationMonths)),
                         datasets: [{
                             label: 'Utilization %',

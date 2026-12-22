@@ -27,12 +27,12 @@ namespace RentACarPortal.Controllers
         [HttpPost]
         public async Task<IActionResult> ProcessLogin(string username, string password)
         {
-            //checks for companies which match the username
             var matchingCompany = _context.Companies.FirstOrDefault(c => c.Username == username);
 
-            //if a company is found and the inputed password matches the existing company's password the user gets logged in
+            //one login form for both, so try the companies first
             if (matchingCompany != null && _passwords.Verify(matchingCompany.Password, password))
             {
+                //only said after a correct password, so it doesn't give away which accounts exist
                 if (!matchingCompany.IsEmailVerified)
                 {
                     ViewBag.ErrorMessage = "Please verify your email before logging in. Check your inbox for the verification link.";
@@ -43,7 +43,7 @@ namespace RentACarPortal.Controllers
                 return RedirectToAction("Dashboard", "Dashboard");
             }
 
-            //same as for company
+            //not a company, so try the clients
             var matchingClient = _context.Clients.FirstOrDefault(cl => cl.Username == username);
             if (matchingClient != null && _passwords.Verify(matchingClient.Password, password))
             {
@@ -57,11 +57,12 @@ namespace RentACarPortal.Controllers
                 return RedirectToAction("UserDashboard", "UserDashboard");
             }
 
+            //doesn't say which one was wrong, on purpose
             ViewBag.ErrorMessage = "Invalid username or password";
             return View("LoginForm");
         }
 
-        //creates a claim for the signed in user to be checked for authorization every time he tries to access a new page
+        //puts the id, name and role into the cookie, so every page knows who's logged in
         private async Task SignInUser(int id, string username, string role)
         {
             var claims = new List<Claim>
@@ -70,7 +71,7 @@ namespace RentACarPortal.Controllers
         new Claim(ClaimTypes.Name, username),
         new Claim(ClaimTypes.Role, role)
       };
-            //the claim is stored in the cookie
+            //the cookie is encrypted, so nobody can give themselves another role
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identity);
 

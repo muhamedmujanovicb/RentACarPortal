@@ -26,9 +26,8 @@ namespace RentACarPortal.Controllers
             ViewBag.Username = loggedInUser;
             ViewBag.SelectedCompany = selectedCompany;
 
-            //calls for fleetService to get the vehicle the user wants to book by it's id
             var vehicle = _fleetService.GetVehicleById(vehicleId);
-            //checks the vehicle daily rate, if the vehicle returns null then it sets it to 0.00
+            //only for showing the price on the form, the real one is calculated when the request is sent
             ViewBag.VehiclePrice = vehicle != null ? vehicle.DailyRate : 0.00;
 
             return View();
@@ -53,6 +52,7 @@ namespace RentACarPortal.Controllers
         {
             var loggedInUser = User.Identity!.Name!;
 
+            //checked here too, because the limits in the form can be removed in the browser
             if (rentLength < 1 || rentLength > 365)
             {
                 TempData["BookingError"] = "Rent length must be between 1 and 365 days.";
@@ -81,6 +81,7 @@ namespace RentACarPortal.Controllers
                 return RedirectToAction("BookingCompanies", "UserDashboard");
             }
 
+            //the booking is already saved, so a failed email can't undo it
             await _notificationManager.SendRequestSentToClientAsync(emailData);
             await _notificationManager.SendNewRequestToCompanyAsync(emailData);
 

@@ -29,6 +29,7 @@ namespace RentACarPortal.Controllers
         }
 
         [HttpPost]
+        //only these fields are read from the form, so nobody can sneak in their own price or status
         public IActionResult NewContract([Bind("VehicleId,RentDriver,Address,Telephone,PassportNumber,PlaceOfIssue,DateOfIssue,DateOfBirth,PersonalNumber,DrivingLicenseNumber,RentalStartDate,RentalStartTime,RentalStartPlace,RentalEndDate,RentalEndTime,RentalEndPlace,Insurance,FuelRecieved,FuelReturned,FullTankSizeLiquid,Deposit,Comment,Remarks")] Contract newContract)
         {
             var loggedInUser = User.Identity!.Name!;

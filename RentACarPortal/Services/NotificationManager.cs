@@ -13,6 +13,7 @@ namespace RentACarPortal.Services
             _logger = logger;
         }
 
+        //a failed email is only logged, it should never break a booking or a signup
         private async Task TrySendAsync(string to, string subject, string body)
         {
             try
@@ -27,6 +28,7 @@ namespace RentACarPortal.Services
 
         public Task SendVerificationEmailAsync(string to, string username, string verificationLink)
         {
+            //someone could put html in their username, this turns it into plain text
             var safeName = WebUtility.HtmlEncode(username);
             var body = $@"<p>Hello {safeName},</p>
             <p>Welcome to FleetDrive. Please confirm your email address by clicking the link below:</p>

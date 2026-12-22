@@ -22,7 +22,6 @@ namespace RentACarPortal.Controllers
         {
             var loggedInUser = User.Identity!.Name!;
             ViewBag.Username = loggedInUser;
-            //calls for dashboard service to get entire company fleet with lookups
             var vehicles = _dashboardService.GetCompanyFleetWithLookups(loggedInUser);
             return View(vehicles);
         }
@@ -32,13 +31,13 @@ namespace RentACarPortal.Controllers
         {
             var loggedInUser = User.Identity!.Name!;
 
+            //contracts point to the vehicle, so deleting it would ruin the history
             if (_fleetService.VehicleHasContracts(id, loggedInUser))
             {
                 TempData["FleetError"] = "This vehicle has contract history, so it can't be deleted.";
                 return RedirectToAction("FleetOverview", "FleetOverview");
             }
 
-            //calls for fleetservice to delete the vehicle if it passes the check
             if (!_fleetService.DeleteVehicle(id, loggedInUser)) return NotFound();
             return RedirectToAction("Dashboard", "Dashboard");
         }

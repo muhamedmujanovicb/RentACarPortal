@@ -22,12 +22,14 @@ namespace RentACarPortal.Data
                 .WithMany(u => u.Contracts)
                 .HasForeignKey(c => c.ClientId);
 
+            //last line of defence: if a duplicate gets past the checks, the database says no
             modelBuilder.Entity<Company>().HasIndex(c => c.Username).IsUnique();
             modelBuilder.Entity<Client>().HasIndex(c => c.Username).IsUnique();
             modelBuilder.Entity<Company>().HasIndex(c => c.Email).IsUnique();
             modelBuilder.Entity<Client>().HasIndex(c => c.Email).IsUnique();
             modelBuilder.Entity<Vehicle>().HasIndex(v => v.RegisterNumberOfVehicle).IsUnique();
 
+            //saved as text, so the database shows Diesel and not 2
             modelBuilder.Entity<Vehicle>(vehicle =>
             {
                 vehicle.Property(v => v.FuelType).HasConversion<string>();

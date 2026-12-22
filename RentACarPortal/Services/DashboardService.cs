@@ -13,16 +13,17 @@ namespace RentACarPortal.Services
             _context = context;
         }
 
-        //no idea what queries here, not checked yet
+        //the logged in company
         private Company? GetCompany(string username) => _context.Companies.FirstOrDefault(c => c.Username == username);
+        //a request has no company until it's answered, so until then it belongs to whoever owns the vehicle
         private IQueryable<Contract> ContractsOwnedBy(int companyId) =>
         _context.Contracts.Where(c => c.CompanyId == companyId || 
         (c.CompanyId == null && _context.Vehicles.Any(v => v.CompanyId == companyId && v.RegisterNumberOfVehicle == c.RegisterNumberOfVehicle)));
 
-        //gets pending contracts and eliminates expired ones
+        //gives the waiting requests and closes the ones whose time ran out
+        //nothing runs in the background, so that only happens when the dashboard is opened
         public List<Contract> GetPendingContractsAndProcessExpirations(string loggedInUser)
         {
-            //queries for a company vehicle by the company username
             var currentUser = _context.Companies
                 .Include(u => u.Vehicles).ThenInclude(v => v.VehicleMake)
                 .Include(u => u.Vehicles).ThenInclude(v => v.VehicleModel)
@@ -36,22 +37,21 @@ namespace RentACarPortal.Services
             var currentTime = DateTime.Now;
             var companyVehicleRegs = currentUser.Vehicles.Select(v => v.RegisterNumberOfVehicle).ToList();
 
-            // Check for expired vehicle holds and handle rollbacks
+            //vehicles whose 10 minutes ran out
             var expiredVehicles = currentUser.Vehicles
                 .Where(v => v.HoldExpiresAt != null && v.HoldExpiresAt <= currentTime)
                 .ToList();
 
             if (expiredVehicles.Any())
             {
-                //queries for expired requests on vehicles
                 var expiredRegs = expiredVehicles.Select(v => v.RegisterNumberOfVehicle).ToList();
 
-                //compares pending contracts and expired vehicles to check
+                //the requests waiting on those vehicles
                 var expiredContracts = _context.Contracts
                     .Where(c => c.Status == ContractStatus.Pending && expiredRegs.Contains(c.RegisterNumberOfVehicle))
                     .ToList();
 
-                //for every vehicle which has an expired contract it makes a new GUID 
+                //free the vehicles again
                 foreach (var vehicle in expiredVehicles)
                 {
                     vehicle.Status = VehicleStatus.Available;
@@ -59,7 +59,7 @@ namespace RentACarPortal.Services
                     vehicle.Version = Guid.NewGuid();
                 }
 
-                //keeps expired requests as history
+                //keep the request as history, but without the driver's details
                 foreach (var contract in expiredContracts)
                 {
                     contract.Status = ContractStatus.Expired;
@@ -85,9 +85,9 @@ namespace RentACarPortal.Services
                 .ToList();
         }
 
+        //lookups = make, model and type, so the pages can show names instead of ids
         public List<Vehicle> GetCompanyFleetWithLookups(string loggedInUser)
         {
-            //queries for all vehicles by vehicle make, model and type in the company which matches the username
             var user = _context.Companies
                 .Include(u => u.Vehicles)
                     .ThenInclude(v => v.VehicleMake)
@@ -102,7 +102,6 @@ namespace RentACarPortal.Services
 
         public List<Contract> GetCompanyContracts(string loggedInUser)
         {
-            //queries for companies and their contracts which are linked by ids based on the username provided
             var user = _context.Companies
                 .Include(u => u.Contracts)
                 .FirstOrDefault(u => u.Username == loggedInUser);
@@ -112,16 +111,15 @@ namespace RentACarPortal.Services
 
         public (Contract? Contract, Vehicle? Vehicle) GetContractRequestDetails(int id, string loggedInUser)
         {
-            //gets company by the username
             var company = GetCompany(loggedInUser);
-            if (company == null) return (null, null); //if not exist, fail fast
+            if (company == null) return (null, null);
 
-            //gets call contracts owned by the provided company by id
+            //only requests still waiting, an answered one can't be opened again
             var contract = ContractsOwnedBy(company.Id)
                 .FirstOrDefault(c => c.Id == id && c.Status == ContractStatus.Pending);
-            if (contract == null) return (null, null); //if none exist by id, fail fast
+            if (contract == null) return (null, null);
 
-            //queries for all vehicles with the vehicle make and model id as the vehicle with the matching register number
+            //looks unused, but ef connects it to contract.Vehicle by itself and the page needs that
             var vehicle = _context.Vehicles
                 .Include(v => v.VehicleMake)
                 .Include(v => v.VehicleModel)
@@ -132,28 +130,24 @@ namespace RentACarPortal.Services
 
         public bool UpdateContractStatus(int id, string newStatus, string loggedInUser)
         {
-            //if the contract is not completed and the new status is not cancelled, return false aka fail fast
+            //the only two ways a contract can end
             if (newStatus != ContractStatus.Completed && newStatus != ContractStatus.Cancelled) return false;
 
-            //checks if the company exists by username
             var company = GetCompany(loggedInUser);
             if (company == null) return false;
 
-            //queries for contracts owned by the company by the company id, inlcudes all of the vehicles owned by the company by id
-            //which have an active status
+            //only active ones, so a finished contract can't be changed again
             var contract = ContractsOwnedBy(company.Id)
                 .Include(c => c.Vehicle)
                 .FirstOrDefault(c => c.Id == id && c.Status == ContractStatus.Active);
-            //if there is none, fail fast
             if (contract == null) return false;
 
-            //sets the status for the contract
             contract.Status = newStatus;
 
-            //if the vehicle linked to the contract is not null
+            //older walk-in contracts have no vehicle
             if (contract.Vehicle != null)
             {
-                //change vehicle status and the expireation date and set a new GUID
+                //the car is back, so it can be rented again
                 contract.Vehicle.Status = VehicleStatus.Available;
                 contract.Vehicle.HoldExpiresAt = null;
                 contract.Vehicle.Version = Guid.NewGuid();
@@ -173,19 +167,17 @@ namespace RentACarPortal.Services
 
         public ContractEmailData? AcceptContractRequest(int id, string loggedInUser, string? remarks)
         {
-            //gets the company by the provided username
             var companyUser = GetCompany(loggedInUser);
-            if (companyUser == null) return null; //if there is none fail fast
+            if (companyUser == null) return null;
 
-            //gets all contracts owned by the company by id which include the vehicle by it's id and if it's status is pending
+            //has to be pending, otherwise it was already answered or it expired
             var contract = ContractsOwnedBy(companyUser.Id)
                     .Include(c => c.Vehicle).ThenInclude(v => v!.VehicleMake)
                     .Include(c => c.Vehicle).ThenInclude(v => v!.VehicleModel)
                     .Include(c => c.Client)
                     .FirstOrDefault(c => c.Id == id && c.Status == ContractStatus.Pending);
-            if (contract == null) return null;//if none match the query, fail fast
+            if (contract == null) return null;
 
-            //remarks adjustment
             contract.Remarks = CleanRemarks(remarks);
 
             contract.Status = ContractStatus.Active;
@@ -211,7 +203,7 @@ namespace RentACarPortal.Services
             return BuildEmailData(contract, companyUser, contract.Remarks);
         }
 
-        //ENTIRE METHOD IS LIKE ACCEPT CONTRACT REQUEST IN THIS SERVICE
+        //like accept, but the car is freed and the driver's details are wiped
         public ContractEmailData? DeclineContractRequest(int id, string loggedInUser, string? remarks)
         {
             var companyUser = GetCompany(loggedInUser);
@@ -224,7 +216,7 @@ namespace RentACarPortal.Services
                     .FirstOrDefault(c => c.Id == id && c.Status == ContractStatus.Pending);
             if (contract == null) return null;
 
-            var emailData = BuildEmailData(contract, companyUser, CleanRemarks(remarks)); // BEFORE clearing the data
+            var emailData = BuildEmailData(contract, companyUser, CleanRemarks(remarks)); //has to happen before the details are wiped below
 
             if (contract.Vehicle != null)
             {
@@ -270,6 +262,7 @@ namespace RentACarPortal.Services
             newContract.RentalStation = loggedInUser;
             newContract.RegisterNumberOfVehicle = vehicle.RegisterNumberOfVehicle;
             newContract.TypeOfVehicle = vehicle.VehicleType?.Name ?? "Unknown";
+            //returning it the same day still costs one day
             newContract.TotalPrice = vehicle.DailyRate * Math.Max(1, days);
 
             //optional fields arrive as null when left empty, but the database requires a value
@@ -297,13 +290,14 @@ namespace RentACarPortal.Services
 
         private const int MaxRemarksLength = 500;
 
+        //the form stops at 500 too, this is for when someone gets around it
         private static string CleanRemarks(string? remarks)
         {
             var cleaned = remarks?.Trim() ?? string.Empty;
             return cleaned.Length > MaxRemarksLength ? cleaned.Substring(0, MaxRemarksLength) : cleaned;
         }
 
-        // Keeps what the recommender needs and removes the driver's personal details
+        //wipes everything about the driver, but keeps the vehicle, dates and price
         private static void ClearPersonalData(Contract contract)
         {
             contract.DriverFullName = string.Empty;
@@ -318,7 +312,7 @@ namespace RentACarPortal.Services
             contract.DateOfBirth = default;
             contract.RentalStartPlace = string.Empty;   // booking copies PlaceOfIssue here
             contract.RentalEndPlace = string.Empty;
-            contract.Comment = string.Empty;            // free text can contain anything
+            contract.Comment = string.Empty;            // people can write anything in here, so it goes too
         }
 
         private static ContractEmailData BuildEmailData(Contract contract, Company company, string remarks) =>

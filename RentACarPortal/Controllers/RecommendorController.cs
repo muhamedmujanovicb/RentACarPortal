@@ -30,6 +30,7 @@ namespace RentACarPortal.Controllers
         [HttpPost]
         public IActionResult GetRecommendation(VehicleRecommendation input)
         {
+            //nonsense values would give nonsense results, so stop here
             if (string.IsNullOrWhiteSpace(input.rentalFirm) ||
                 input.passengerCount < 1 ||
                 input.tripDuration < 1 || input.tripDuration > 365 ||

@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Review Contract Request";
     int rentalLength = Model.RentalEndDate.DayNumber - Model.RentalStartDate.DayNumber;
+    //returning it the same day still costs one day
     if (rentalLength <= 0) { rentalLength = 1; }
     double totalPrice = rentalLength * (Model.Vehicle?.DailyRate ?? 0);
 }
@@ -187,7 +188,7 @@
                 </div>
             </div>
 
-            <!-- Action Buttons -->
+            <!-- one form with two buttons, each button picks its own action -->
             <form method="post" asp-controller="ContractRequestDetails">
                 <input type="hidden" name="id" value="@Model.Id" />
 

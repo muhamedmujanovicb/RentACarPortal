@@ -22,9 +22,9 @@ namespace RentACarPortal.Controllers
         {
             var loggedInUser = User.Identity!.Name!;
             ViewBag.Username = loggedInUser;
-            //calls for dashboardservice to get all contract request details
             var (contract, vehicle) = _dashboardService.GetContractRequestDetails(id, loggedInUser);
 
+            //same answer for "doesn't exist" and "not yours", so nobody can find out which requests exist
             if (contract == null)
             {
                 return NotFound();

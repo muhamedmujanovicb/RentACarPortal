@@ -2,20 +2,23 @@
 {
     public class Contract
     {
-        //IMPORTANT ATTRIBUTES
+        //id, status and links to other tables
         public int Id { get; set; }
         public int? ClientId { get; set; }
         public Client? Client { get; set; }
         public string Status { get; set; } = ContractStatus.Active;
         public int? VehicleId { get; set; }
         public Vehicle? Vehicle { get; set; }
+        //empty while a request is waiting for an answer
         public int? CompanyId { get; set; }
         public Company? Company { get; set; }
 
 
-        //OTHER ATTRIBUTES
+        //driver, rental and price details
+        //never filled, the driver's name is in RentDriver
         public string DriverFullName { get; set; } = string.Empty;
         public string RentalStation { get; set; } = string.Empty;
+        //copied from the vehicle, so the contract stays the same even if the vehicle changes
         public string TypeOfVehicle { get; set; } = string.Empty;
         public string RegisterNumberOfVehicle { get; set; } = string.Empty;
         public string RentDriver { get; set; } = string.Empty;
@@ -39,6 +42,7 @@
         public double FullTankSizeLiquid { get; set; }
         public double TotalPrice { get; set; }
         public double Deposit { get; set; }
+        //on a booking, the comment is from the client and the remarks are from the company
         public string Comment { get; set; } = string.Empty;
         public string Remarks { get; set; } = string.Empty;
     }

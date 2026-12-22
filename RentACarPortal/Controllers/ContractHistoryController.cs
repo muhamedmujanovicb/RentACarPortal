@@ -21,7 +21,6 @@ namespace RentACarPortal.Controllers
         {
             var loggedInUser = User.Identity!.Name!;
             ViewBag.Username = loggedInUser;
-            //calls for dashboard service to get all of the company contracts by the username provided
             var contracts = _dashboardService.GetCompanyContracts(loggedInUser);
             return View(contracts);
         }

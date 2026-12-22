@@ -179,6 +179,7 @@
         const dailyPriceInput = document.getElementById('vehicleDailyPrice');
         const priceDisplay = document.getElementById('totalPriceDisplay');
 
+        //just a preview, the server calculates the real price
         function updateTotalPrice() {
             const days = parseInt(durationInput.value) || 0;
             const dailyRate = parseFloat(dailyPriceInput.value) || 0;

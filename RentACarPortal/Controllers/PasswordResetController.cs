@@ -39,6 +39,7 @@ namespace RentACarPortal.Controllers
             var expiresAt = now.AddHours(1);
             var link = _links.WithToken("/PasswordReset/ResetPasswordForm", token);
 
+            //we don't know if it's a company or a client, so check both
             var company = _context.Companies.FirstOrDefault(c => c.Email == email && c.IsEmailVerified);
             if (company != null && !RecentlySent(company.ResetTokenExpiresAt, now))
             {
@@ -57,10 +58,12 @@ namespace RentACarPortal.Controllers
                 await _notifications.SendPasswordResetEmailAsync(client.Email, client.Username, link);
             }
 
+            //same answer whether the account exists or not
             TempData["LoginInfo"] = "If an account exists for that address, we've sent a password reset link.";
             return RedirectToAction("LoginForm", "Login");
         }
 
+        //the link lasts 60 minutes, so more than 55 left means it was sent less than 5 minutes ago
         private static bool RecentlySent(DateTime? expiresAt, DateTime now)
         {
             return expiresAt != null && expiresAt > now.AddMinutes(55);
@@ -70,6 +73,7 @@ namespace RentACarPortal.Controllers
         {
             if (string.IsNullOrWhiteSpace(token)) return (null, null);
 
+            //the database only has the hash, so hash the token from the link before looking for it
             var hash = _tokens.Hash(token);
             var now = DateTime.UtcNow;
 
@@ -126,6 +130,7 @@ namespace RentACarPortal.Controllers
             if (company != null)
             {
                 company.Password = hash;
+                //clear the token, so the link only works once
                 company.ResetTokenHash = null;
                 company.ResetTokenExpiresAt = null;
             }

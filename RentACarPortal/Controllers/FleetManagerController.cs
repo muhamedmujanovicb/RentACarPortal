@@ -20,20 +20,19 @@ namespace RentACarPortal.Controllers
         public IActionResult FleetManager()
         {
             ViewBag.Username = User.Identity!.Name!;
-            //calls fleetservice to get all vehicle makes
+            //fills the make, model and type dropdowns
             ViewBag.Makes = _fleetService.GetAllMakes();
-            //calls fleetservice to get all vehicle models
             ViewBag.Models = _fleetService.GetAllModels();
-            //calls fleetservice to get all vehicle types
             ViewBag.VehicleTypes = _fleetService.GetAllVehicleTypes();
             return View("FleetManager");
         }
 
         [HttpPost]
+        //only these fields are read from the form, the owner and status are set by the server
         public IActionResult NewVehicle([Bind("Year,NumberOfSeats,FuelType,Transmission,FuelEfficiency,FuelTankSize,HasChildrenSafety,DriveTerrain,BootSpace,ACtype,HasNavigation,DailyRate,HasInsurance,RegisterNumberOfVehicle,VehicleMakeId,VehicleModelId,VehicleTypeId")] Vehicle newVehicle)
         {
             var loggedInUser = User.Identity!.Name!;
-            //checks for errors when calling fleetservice to add a vehicle to the company fleet
+            //gives back a message if something is wrong, null means it worked
             var error = _fleetService.AddVehicleToFleet(newVehicle, loggedInUser);
             if (error != null)
             {

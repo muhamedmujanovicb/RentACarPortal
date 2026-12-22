@@ -15,13 +15,11 @@ namespace RentACarPortal.Services
 
         public async Task<List<Vehicle>> GetAvailableVehiclesByCompanyAsync(string companyName)
         {
-            //checks if the company name is null
             if (string.IsNullOrWhiteSpace(companyName))
             {
                 return new List<Vehicle>();
             }
 
-            //queries for all vehicles -> vehicle makes -> vehicle models from the company which was selected 
             var company = await _context.Companies
                 .Include(c => c.Vehicles)
                     .ThenInclude(v => v.VehicleMake)
@@ -31,7 +29,6 @@ namespace RentACarPortal.Services
                     .ThenInclude(v => v.VehicleType)
                 .FirstOrDefaultAsync(c => c.Username.ToLower() == companyName.ToLower());
 
-            //checks if the company is null or it has no vehicles
             if (company == null || company.Vehicles == null)
             {
                 return new List<Vehicle>();
@@ -45,10 +42,10 @@ namespace RentACarPortal.Services
 
         public string? AddVehicleToFleet(Vehicle newVehicle, string loggedInUser)
         {
-            //queries for company which match the username
             var user = _context.Companies.FirstOrDefault(u => u.Username == loggedInUser);
             if (user == null) return "Your company account could not be found. Please log in again.";
 
+            //an enum accepts any number, so check that it's one that really exists
             if (newVehicle.FuelType == FuelType.Unknown || !Enum.IsDefined(newVehicle.FuelType) ||
                 newVehicle.Transmission == Transmission.Unknown || !Enum.IsDefined(newVehicle.Transmission) ||
                 newVehicle.DriveTerrain == DriveTrain.Unknown || !Enum.IsDefined(newVehicle.DriveTerrain) ||
@@ -58,11 +55,10 @@ namespace RentACarPortal.Services
                 return "Please choose a valid option for every vehicle feature.";
             }
 
-            //if any vehicles exist with the register number of vehicle of the new vehicle throw an error
+            //the database would stop it too, this just gives a nicer message
             if (_context.Vehicles.Any(v => v.RegisterNumberOfVehicle == newVehicle.RegisterNumberOfVehicle))
                 return "A vehicle with that registration number already exists.";
 
-            //else add vehicle
             newVehicle.CompanyId = user.Id;
             _context.Vehicles.Add(newVehicle);
             _context.SaveChanges();
@@ -74,21 +70,19 @@ namespace RentACarPortal.Services
 
         public bool DeleteVehicle(int id, string loggedInUser)
         {
-            //queries for company which matches the provided username
             var company = _context.Companies.FirstOrDefault(c => c.Username == loggedInUser);
-            if (company == null) return false; //if it doesn't exist, fail fast
+            if (company == null) return false;
 
-            //queries for vehicle which matches the company which owns it by id
+            //has to be their own vehicle, otherwise anyone could delete it by changing the id
             var vehicle = _context.Vehicles.FirstOrDefault(v => v.Id == id && v.CompanyId == company.Id);
-            if (vehicle == null) return false; //if none match, fail fast
+            if (vehicle == null) return false;
 
-            //else remove
             _context.Vehicles.Remove(vehicle);
             _context.SaveChanges();
             return true;
         }
 
-        //Helper methods
+        //small lookups for the dropdowns and lists
         public List<VehicleMake> GetAllMakes() => _context.VehicleMake.ToList();
         public List<VehicleModel> GetAllModels() => _context.VehicleModel.ToList();
         public List<VehicleType> GetAllVehicleTypes() => _context.VehicleType.ToList();

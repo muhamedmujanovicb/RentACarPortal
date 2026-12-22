@@ -24,6 +24,7 @@ namespace RentACarPortal.Services
                 .Where(v => v.Company!.Username == input.rentalFirm && v.Status == VehicleStatus.Available)
                 .ToList();
 
+            //everyone has to fit, even if fewer seats were picked
             int neededSeats = Math.Max(input.passengerCount, input.seats);
             bool needsChildSafety = input.hasChildren || input.childrenSafety;
             bool roughConditions = input.weather == Weather.Blizzard
@@ -78,6 +79,7 @@ namespace RentACarPortal.Services
                 // Preferences from the vehicle section of the form
                 if (input.driveTerrain != DriveTrain.Unknown && car.DriveTerrain == input.driveTerrain)
                     Add(15, "Your preferred drivetrain");
+                //sizes go from small to big, so a bigger boot counts too
                 if (input.bootSpace != BootSize.Unknown && car.BootSpace >= input.bootSpace)
                     Add(15, "Boot is big enough");
                 if (input.acType == AcType.Dual && car.ACtype == AcType.Dual)
@@ -99,9 +101,12 @@ namespace RentACarPortal.Services
 
         private static double TripCost(Vehicle car, VehicleRecommendation input)
         {
+            //hybrids count as petrol
             double pricePerLitre = car.FuelType == FuelType.Diesel ? input.dieselPrice : input.petrolPrice;
+            //no price filled in
             if (pricePerLitre <= 0) pricePerLitre = DefaultFuelPrice;
 
+            //fuel efficiency is in litres per 100 km
             double litres = input.distance / 100.0 * car.FuelEfficiency;
             return litres * pricePerLitre + input.highwayCosts + car.DailyRate * input.tripDuration;
         }

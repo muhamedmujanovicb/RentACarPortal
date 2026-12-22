@@ -328,6 +328,7 @@
         const rentalFirmSelect = document.getElementById('rentalFirm');
         const formDetails = document.getElementById('formDetails');
 
+        //the rest of the form stays hidden until a company is picked
         function toggleFormVisibility() {
             if (rentalFirmSelect.value) {
                 formDetails.classList.remove('d-none');

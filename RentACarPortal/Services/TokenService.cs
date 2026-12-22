@@ -13,7 +13,7 @@ namespace RentACarPortal.Services
             return WebEncoders.Base64UrlEncode(bytes);
         }
 
-        // what gets stored in the database
+        // what gets stored, so a leaked database can't be used to reset anyone's password
         public string Hash(string token)
         {
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));

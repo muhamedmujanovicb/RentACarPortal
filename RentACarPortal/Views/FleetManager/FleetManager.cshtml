@@ -284,6 +284,7 @@
             const modelSelect = document.getElementById('VehicleModelId');
 
             makeSelect.addEventListener('change', function() {
+                //the dropdown gives text, but the ids are numbers
                 const makeId = parseInt(this.value, 10);
 
                 modelSelect.innerHTML = '';

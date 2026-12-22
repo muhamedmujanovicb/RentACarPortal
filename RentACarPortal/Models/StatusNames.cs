@@ -1,5 +1,6 @@
 ﻿namespace RentACarPortal.Models
 {
+        //constants instead of typed text, so a typo stops the build and not the app
         public static class VehicleStatus
         {
             public const string Available = "Available";

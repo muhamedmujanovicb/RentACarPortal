@@ -16,6 +16,7 @@ namespace RentACarPortal.Migrations
                 type: "TEXT", nullable: false, defaultValue: "Unknown");
 
             // Convert old data BEFORE IsDiesel is dropped
+            //move the old values over before the old column is deleted
             migrationBuilder.Sql("UPDATE Vehicles SET FuelType = CASE WHEN IsDiesel = 1 THEN 'Diesel' ELSE 'Petrol' END;");
             migrationBuilder.Sql("UPDATE Vehicles SET DriveTerrain = CASE lower(DriveTerrain) WHEN '2wd' THEN 'TwoWheelDrive' WHEN '4wd' THEN 'FourWheelDrive' WHEN 'awd' THEN 'Awd' ELSE 'Unknown' END;");
             migrationBuilder.Sql("UPDATE Vehicles SET BootSpace = CASE lower(BootSpace) WHEN 'small' THEN 'Small' WHEN 'medium' THEN 'Medium' WHEN 'big' THEN 'Big' ELSE 'Unknown' END;");
