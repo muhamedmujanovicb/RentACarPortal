@@ -45,6 +45,9 @@ namespace RentACarPortal.Controllers
             //cleans up the email, protects from null if someone sends a request without the field, trims the email in case it has empty spaces and puts it to lowercase
             email = (email ?? "").Trim().ToLowerInvariant();
 
+            //locks the database for writing, so a second signup waits here until this one is finished
+            using var transaction = _context.Database.BeginTransaction();
+
             //queries to check if any companies or clients exist with the same userrname
             bool usernameTaken = _context.Companies.Any(c => c.Username == username) || _context.Clients.Any(cl => cl.Username == username);
 
@@ -89,6 +92,7 @@ namespace RentACarPortal.Controllers
             }
 
             _context.SaveChanges();
+            transaction.Commit(); //releases the lock before the slow email part
 
             var link = Url.Action("VerifyEmail", "Verification", new { token }, Request.Scheme);
             await _notifications.SendVerificationEmailAsync(email, username, link!);

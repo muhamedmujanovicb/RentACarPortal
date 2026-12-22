@@ -35,7 +35,9 @@ namespace RentACarPortal.Services
             if (user == null) return null;
 
             var vehicle = _context.Vehicles
+                .Include(v => v.VehicleMake)
                 .Include(v => v.VehicleModel)
+                .Include(v => v.VehicleType)
                 .Include(v => v.Company)
                 .FirstOrDefault(v => v.Id == vehicleId);
             if (vehicle == null || vehicle.Status != VehicleStatus.Available) return null;
@@ -51,7 +53,7 @@ namespace RentACarPortal.Services
                 ClientId = user.Id,
                 VehicleId = vehicle.Id,
                 RegisterNumberOfVehicle = vehicle.RegisterNumberOfVehicle,
-                TypeOfVehicle = vehicle.VehicleModel?.Name ?? "Unknown",
+                TypeOfVehicle = vehicle.VehicleType?.Name ?? "Unknown",
                 RentDriver = driverFullName,
                 Address = address,
                 Telephone = telephone,
@@ -85,7 +87,7 @@ namespace RentACarPortal.Services
                 ClientUsername: user.Username,
                 CompanyEmail: vehicle.Company?.Email ?? string.Empty,
                 CompanyName: vehicle.Company?.Username ?? string.Empty,
-                VehicleName: newContract.TypeOfVehicle,
+                VehicleName: $"{vehicle.VehicleMake?.Name} {vehicle.VehicleModel?.Name}",
                 RegisterNumber: newContract.RegisterNumberOfVehicle,
                 StartDate: newContract.RentalStartDate,
                 EndDate: newContract.RentalEndDate,

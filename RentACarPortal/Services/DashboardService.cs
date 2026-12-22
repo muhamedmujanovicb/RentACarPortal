@@ -179,7 +179,8 @@ namespace RentACarPortal.Services
 
             //gets all contracts owned by the company by id which include the vehicle by it's id and if it's status is pending
             var contract = ContractsOwnedBy(companyUser.Id)
-                    .Include(c => c.Vehicle)
+                    .Include(c => c.Vehicle).ThenInclude(v => v!.VehicleMake)
+                    .Include(c => c.Vehicle).ThenInclude(v => v!.VehicleModel)
                     .Include(c => c.Client)
                     .FirstOrDefault(c => c.Id == id && c.Status == ContractStatus.Pending);
             if (contract == null) return null;//if none match the query, fail fast
@@ -217,7 +218,8 @@ namespace RentACarPortal.Services
             if (companyUser == null) return null;
 
             var contract = ContractsOwnedBy(companyUser.Id)
-                    .Include(c => c.Vehicle)
+                    .Include(c => c.Vehicle).ThenInclude(v => v!.VehicleMake)
+                    .Include(c => c.Vehicle).ThenInclude(v => v!.VehicleModel)
                     .Include(c => c.Client)
                     .FirstOrDefault(c => c.Id == id && c.Status == ContractStatus.Pending);
             if (contract == null) return null;
@@ -325,7 +327,9 @@ namespace RentACarPortal.Services
                 ClientUsername: contract.Client?.Username ?? string.Empty,
                 CompanyEmail: company.Email,
                 CompanyName: company.Username,
-                VehicleName: contract.TypeOfVehicle,
+                VehicleName: contract.Vehicle != null
+                        ? $"{contract.Vehicle.VehicleMake?.Name} {contract.Vehicle.VehicleModel?.Name}"
+                        : contract.TypeOfVehicle,
                 RegisterNumber: contract.RegisterNumberOfVehicle,
                 StartDate: contract.RentalStartDate,
                 EndDate: contract.RentalEndDate,

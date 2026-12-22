@@ -35,9 +35,9 @@ namespace RentACarPortal.Services
                 return new List<Vehicle>();
             }
 
-            //queries for remaining vehicles which status is not pending, which means the vehicles are available for rent
+            //only vehicles which can be booked right now
             return company.Vehicles
-                .Where(v => v.Status != VehicleStatus.Pending)
+                .Where(v => v.Status == VehicleStatus.Available)
                 .ToList();
         }
 
