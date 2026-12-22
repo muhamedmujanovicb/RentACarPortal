@@ -1,7 +1,5 @@
 # FleetDrive — Rent-a-Car Web Platform
  
-**Status:** completed (December 2026). Runs locally; not deployed.
- 
 FleetDrive is a web application for rent-a-car businesses. Companies manage their fleet, contracts and booking requests. Clients browse companies, send booking requests, follow them by email, and get vehicle recommendations for a planned trip.
  
 I built it to learn ASP.NET Core and Entity Framework Core in depth. Everything listed here is implemented in the code and understood by me.
@@ -34,7 +32,6 @@ A knowledge-based, context-aware recommender. The client picks a company and des
 2. **Soft scoring** ranks the rest. For example, AWD/4WD gets points in snow, blizzard or off-road conditions, SUVs and minivans for elderly passengers, dual-zone AC and comfortable body types for long trips, plus matches with the client's preferences.
 3. **Results** are sorted by score (the cheaper trip wins a tie), and each vehicle shows the reasons for its points.
  
-The [recommender audit](RentACarPortal/recommender-audit.md) describes the first version and why it was rewritten.
 ---
  
 ## Technologies 🛠
@@ -111,8 +108,3 @@ The SQLite database is created and migrated on startup. Sign up as a company to 
 - **Queries:** eager loading (`Include`/`ThenInclude`), LINQ grouping, joins and aggregation
 - **Email:** SMTP over TLS with MailKit, verification and password reset with single-use, expiring tokens
 ---
- 
-## Known limitations 
-- **Security:** a [security review](docs/security-review.md) was done in November 2026. The email links, password rules, crashes and broken links it found are fixed. The rest is left open because the app is not deployed. The main ones: no rate limiting or login lockout, sessions that survive a password reset, sign-up revealing registered emails, and response times that can reveal whether an account exists. The public git history contains an old test database (test data only).
-- **Bookings:** a request is held for 10 minutes, and expiry is processed only when the company opens its dashboard. Vehicles have a current status, not a calendar, so a contract with a future start date blocks the vehicle right away.
-- **Recommender:** checks a vehicle's current status, not availability on specific dates, and does not use booking history.
