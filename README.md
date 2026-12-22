@@ -1,6 +1,6 @@
 # FleetDrive — Rent-a-Car Web Platform
  
-**Status:** completed (November 2026). Runs locally; not deployed.
+**Status:** completed (December 2026). Runs locally; not deployed.
  
 FleetDrive is a web application for rent-a-car businesses. Companies manage their fleet, contracts and booking requests. Clients browse companies, send booking requests, follow them by email, and get vehicle recommendations for a planned trip.
  
@@ -15,12 +15,12 @@ I built it to learn ASP.NET Core and Entity Framework Core in depth. Everything 
 - Fleet manager and fleet overview (make, model and type from seeded lookup tables)
 - Contract creator for walk-in rentals, and a contract history with Completed and Cancelled statuses
 - Statistics (Chart.js): fleet utilization, revenue by vehicle type, most popular vehicles, average rental duration
-- 
+ 
 **Client side**
 - Partner companies and their available vehicles
 - Booking requests with a server-calculated price and email updates
 - **Vehicle recommender** (see below)
-- 
+ 
 **Accounts**
 - Client and company sign-up with email verification
 - Cookie-based login and logout
@@ -33,6 +33,8 @@ A knowledge-based, context-aware recommender. The client picks a company and des
 1. **Hard constraints** remove vehicles that can't work: not available, too few seats, no child safety when children travel, or a total trip cost over budget. Trip cost = fuel (using the diesel or petrol price for that car) + tolls + daily rate × days.
 2. **Soft scoring** ranks the rest. For example, AWD/4WD gets points in snow, blizzard or off-road conditions, SUVs and minivans for elderly passengers, dual-zone AC and comfortable body types for long trips, plus matches with the client's preferences.
 3. **Results** are sorted by score (the cheaper trip wins a tie), and each vehicle shows the reasons for its points.
+ 
+The [recommender audit](RentACarPortal/recommender-audit.md) describes the first version and why it was rewritten.
 ---
  
 ## Technologies 🛠
@@ -60,6 +62,7 @@ RentACarPortal/
 stateDiagram-v2
     direction LR
     Available --> Pending: client sends a request (10-minute hold)
+    Available --> Rented: company creates a contract directly
     Pending --> Rented: company accepts
     Pending --> Available: company declines / hold expires
     Rented --> Available: contract completed or cancelled
@@ -93,7 +96,7 @@ dotnet dev-certs https --trust
 dotnet user-secrets set "Email:Address" "your.address@gmail.com"
 dotnet user-secrets set "Email:AppPassword" "your-app-password"
  
-dotnet run
+dotnet run --launch-profile https
 ```
 The SQLite database is created and migrated on startup. Sign up as a company to add vehicles, and as a client to book them and try the recommender.
  
@@ -102,18 +105,14 @@ The SQLite database is created and migrated on startup. Sign up as a company to 
 ## Concepts applied 
 - **Architecture:** MVC monolith, service layer, dependency injection and lifetimes (avoiding captive dependencies), interfaces (`IEmailSender`), immutable records, code-first migrations, seed data
 - **Authentication and authorization:** cookie authentication with claims, middleware order, a database re-check of the cookie on every request, role-based authorization, ownership checks against IDOR, 404 instead of 403 for other users' records
-- **Security:** salted PBKDF2 password hashing, SHA-256 for random tokens, cryptographic random numbers, CSRF protection with a global anti-forgery filter, over-posting protection with `[Bind]`, HTML-encoded email content, user enumeration defenses, hardened cookies (HttpOnly, Secure, SameSite Lax, absolute 8-hour expiry)
-- **Concurrency:** race conditions and lost updates reproduced, then prevented with optimistic concurrency (a GUID concurrency token)
+- **Security:** salted PBKDF2 password hashing, SHA-256 for random tokens, cryptographic random numbers, CSRF protection with a global anti-forgery filter, over-posting protection with `[Bind]`, HTML-encoded email content, email links built from a configured address (against Host header injection), user enumeration defenses, hardened cookies (HttpOnly, Secure, SameSite Lax, absolute 8-hour expiry)
+- **Concurrency:** race conditions and lost updates reproduced, then prevented with optimistic concurrency (a GUID concurrency token). Related changes are saved together or not at all, and sign-up uses an explicit transaction
 - **Data validity:** enums and named constants instead of magic strings, valid state transitions, server-side price calculation, unique indexes, data minimization
 - **Queries:** eager loading (`Include`/`ThenInclude`), LINQ grouping, joins and aggregation
 - **Email:** SMTP over TLS with MailKit, verification and password reset with single-use, expiring tokens
 ---
  
 ## Known limitations 
-- **Security:** a [security review](docs/security-review.md) found issues that are not fixed, because the app is not deployed. The main ones: no rate limiting or login lockout, email links built from the request's Host header, sessions that survive a password reset, no password rules at sign-up, and sign-up revealing registered emails. The public git history contains an old test database (test data only).
-- **Bookings:** a request is held for 10 minutes, and expiry is processed only when the company opens its dashboard. Walk-in contracts are not linked to a vehicle record ([#69](https://github.com/muhamedmujanovicb/RentACarPortal/issues/69)).
-- **Recommender:** checks a vehicle's current status, not availability on specific dates, and does not yet use booking history.
-- **Other known bugs:** see the [open issues](https://github.com/muhamedmujanovicb/RentACarPortal/issues).
-## Future work 🔭
-Planned in [#84](https://github.com/muhamedmujanovicb/RentACarPortal/issues/84) ([audit](docs/recommender-audit.md)): synthetic test data, a popularity list for new clients, personalization from booking history, ratings, add-ons with "frequently bought together" suggestions, and an evaluation showing whether the recommender beats plain popularity.
- 
+- **Security:** a [security review](docs/security-review.md) was done in November 2026. The email links, password rules, crashes and broken links it found are fixed. The rest is left open because the app is not deployed. The main ones: no rate limiting or login lockout, sessions that survive a password reset, sign-up revealing registered emails, and response times that can reveal whether an account exists. The public git history contains an old test database (test data only).
+- **Bookings:** a request is held for 10 minutes, and expiry is processed only when the company opens its dashboard. Vehicles have a current status, not a calendar, so a contract with a future start date blocks the vehicle right away.
+- **Recommender:** checks a vehicle's current status, not availability on specific dates, and does not use booking history.
